@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { toMiles, fareBbd, inBarbados, fitPoints } from "./fare.ts";
+import { toMiles, fareBbd, fareLine, inBarbados, fitPoints } from "./fare.ts";
 
 test("toMiles rounds metres to a tenth of a mile", () => {
   assert.equal(toMiles(1609.344), 1);
@@ -61,4 +61,15 @@ test("fitPoints", () => {
   assert.equal(fitPoints(null, false, a, b), null);
   assert.equal(fitPoints(null, true, a, { lat: null, lng: -59.54 }), null);
   assert.deepEqual(fitPoints([], true, a, b), [[13.25, -59.642], [13.07, -59.54]]);
+});
+
+test("fareLine shows one price", () => {
+  assert.equal(fareLine(46, false), "$46 BBD");
+  assert.equal(fareLine(46, true), "$92 BBD return");
+});
+
+test("a return is twice the one-way fare, not the fare of twice the distance", () => {
+  assert.equal(fareBbd(5, 9.5), 48);
+  assert.equal(fareLine(48, true), "$96 BBD return");
+  assert.equal(fareBbd(10, 9.5), 95);
 });

@@ -18,6 +18,14 @@ export function fareBbd(miles: number, rate: number): number | null {
   return Math.ceil((Math.round(miles * 10) * Math.round(rate * 100)) / 1000);
 }
 
+/**
+ * "$46 BBD", or "$92 BBD return". The one place the site doubles: a return is
+ * exactly 2 x the rounded one-way fare, never the fare of twice the distance.
+ * The admin's tripFare has the same rule. Distance and rate stay off customer screens.
+ */
+export const fareLine = (oneWay: number, isReturn: boolean) =>
+  isReturn ? `$${oneWay * 2} BBD return` : `$${oneWay} BBD`;
+
 /** The island, with a little sea. Same box the admin checks before it quotes. */
 export function inBarbados(lat: number | null, lng: number | null): boolean {
   return lat != null && lng != null && lat >= 13.02 && lat <= 13.36 && lng >= -59.68 && lng <= -59.4;
