@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import LocationAutocomplete from "./LocationAutocomplete";
 import type { FareMapProps } from "./FareMap";
-import { FareSummary, hintFor, useRideQuote } from "./RideQuote";
+import { FareSummary, TripChoice, hintFor, useRideQuote } from "./RideQuote";
 
 export default function FareQuote() {
   const rq = useRideQuote();
@@ -57,6 +57,8 @@ export default function FareQuote() {
             onChange={(v) => typePoint("dropoff", v)}
           />
         </div>
+
+        <TripChoice className="mt-4" />
 
         <div role="group" aria-labelledby="quote-map-label" aria-describedby="quote-map-hint" className="mt-4">
           <p id="quote-map-label" className="field-label mb-1">
@@ -120,7 +122,7 @@ export default function FareQuote() {
       {quote && quote.state !== "same" && (
         <div className="mt-4 rounded-xl border-2 border-brand-700/40 bg-brand-50 px-4 py-3 text-base text-navy-800
           dark:border-sky-500/50 dark:bg-navy-900 dark:text-mist-100 lg:sticky lg:top-[calc(var(--header-h,8rem)+1rem)]">
-          <FareSummary quote={quote} />
+          <FareSummary quote={quote} isReturn={rq.isReturn} />
         </div>
       )}
     </>
