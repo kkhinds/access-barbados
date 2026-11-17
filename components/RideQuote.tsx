@@ -175,6 +175,7 @@ export function TripChoice({ className }: { className?: string }) {
           >
             <input
               type="radio"
+              name="trip"
               checked={isReturn === v}
               onChange={() => setIsReturn(v)}
               className="h-5 w-5 accent-brand-600 flex-none dark:accent-brand-400"
