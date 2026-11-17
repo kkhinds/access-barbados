@@ -5,7 +5,8 @@ import { CONTACT } from "@/lib/contact";
 import TurnstileWidget from "./TurnstileWidget";
 import LocationAutocomplete from "./LocationAutocomplete";
 import FareQuote from "./FareQuote";
-import { FareSummary, fareLine, useRideQuote } from "./RideQuote";
+import { FareSummary, TripChoice, useRideQuote } from "./RideQuote";
+import { fareLine } from "@/lib/fare";
 import servicesData from "@/lib/services.json";
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
@@ -14,8 +15,8 @@ const LOCATIONIQ_TOKEN = process.env.NEXT_PUBLIC_LOCATIONIQ_TOKEN ?? "";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-/** What the success screen says about the fare. */
-type Sent = { fare: number } | "unquoted" | null;
+/** What the success screen says about the fare. Keeps the trip type: the choice is reset on success. */
+type Sent = { fare: number; isReturn: boolean } | "unquoted" | null;
 
 // Labels come from lib/services.json, which the CI sync script overwrites from
 // the admin's /api/public/sync endpoint before each build.
@@ -29,14 +30,14 @@ export default function BookingForm() {
   const [turnstileToken, setTurnstileToken] = useState<string>("");
   const [sent, setSent] = useState<Sent>(null);
   // Places and fare are shared with the quote card beside the form.
-  const { pickup, dropoff, quote, typePoint, clearPins } = useRideQuote();
+  const { pickup, dropoff, quote, isReturn, setIsReturn, typePoint, clearPins } = useRideQuote();
 
   function succeed(form: HTMLFormElement) {
     setSent(
       !LOCATIONIQ_TOKEN
         ? null
         : quote?.state === "ok"
-          ? { fare: quote.fare }
+          ? { fare: quote.fare, isReturn }
           : pickup.name.trim() && dropoff.name.trim()
             ? "unquoted"
             : null,
@@ -44,6 +45,7 @@ export default function BookingForm() {
     setStatus("success");
     form.reset();
     clearPins();
+    setIsReturn(false);
   }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -70,6 +72,15 @@ export default function BookingForm() {
       return;
     }
 
+    // Same rule as the admin's returnTimeError: HH:MM compares correctly as text.
+    const pickupTime = get("pickupTime");
+    const returnTime = isReturn ? get("returnTime") : "";
+    if (pickupTime && returnTime && returnTime <= pickupTime) {
+      setStatus("error");
+      setErrorMsg("Your return pickup time needs to be after your pickup time.");
+      return;
+    }
+
     if (TURNSTILE_SITE_KEY && !turnstileToken) {
       setStatus("error");
       setErrorMsg(
@@ -93,7 +104,9 @@ export default function BookingForm() {
             phone,
             email: get("email"),
             pickupDate: get("pickupDate"),
-            pickupTime: get("pickupTime"),
+            pickupTime,
+            isReturn,
+            returnTime,
             pickupLocation: pickup.name,
             pickupLocationLat: pickup.lat,
             pickupLocationLng: pickup.lng,
@@ -129,10 +142,12 @@ export default function BookingForm() {
       `Phone: ${phone}`,
       get("email") && `Email: ${get("email")}`,
       get("pickupDate") && `Pickup date: ${get("pickupDate")}`,
-      get("pickupTime") && `Pickup time: ${get("pickupTime")}`,
+      pickupTime && `Pickup time: ${pickupTime}`,
+      isReturn && "Trip: Return",
+      returnTime && `Return pickup time: ${returnTime}`,
       pickup.name && `Pickup: ${pickup.name}`,
       dropoff.name && `Drop-off: ${dropoff.name}`,
-      quote?.state === "ok" && `Estimated fare: ${fareLine(quote)}`,
+      quote?.state === "ok" && `Estimated fare: ${fareLine(quote.fare, isReturn)}`,
       get("serviceType") && `Service: ${get("serviceType")}`,
       get("passengers") && `Passengers: ${get("passengers")}`,
       mobility.length > 0 && `Mobility needs: ${mobility.join(", ")}`,
@@ -182,7 +197,7 @@ export default function BookingForm() {
                   <p className="mt-3 text-base text-navy-700 max-w-md mx-auto dark:text-mist-100/85">
                     {sent === "unquoted"
                       ? "We'll confirm your fare when we call."
-                      : `Estimated fare: ${fareLine(sent)}. We'll confirm the final fare when we call.`}
+                      : `Estimated fare: ${fareLine(sent.fare, sent.isReturn)}. We'll confirm the final fare when we call.`}
                   </p>
                 )}
                 <div className="mt-6 grid grid-cols-1 sm:flex sm:flex-wrap sm:justify-center gap-3">
@@ -229,6 +244,8 @@ export default function BookingForm() {
                       onChange={(v) => typePoint("dropoff", v)}
                     />
                   </div>
+
+                  <TripChoice className="sm:col-span-2" />
                   </>
                 )}
 
@@ -284,6 +301,19 @@ export default function BookingForm() {
                   </label>
                   <input id="pickupTime" name="pickupTime" type="time" className="field-input" />
                 </div>
+
+                {isReturn && (
+                  // Its own row, so the pairs below keep their places.
+                  <div className="sm:col-span-2 sm:w-[calc(50%-0.625rem)]">
+                    <label htmlFor="returnTime" className="field-label">
+                      Return pickup time <span className="text-navy-700 font-normal dark:text-mist-100/70">(optional)</span>
+                    </label>
+                    <input id="returnTime" name="returnTime" type="time" className="field-input" aria-describedby="returnTime-hint" />
+                    <p id="returnTime-hint" className="mt-1 text-sm text-navy-700 dark:text-mist-100/85">
+                      Same day as your pickup. We&apos;ll confirm it when we call.
+                    </p>
+                  </div>
+                )}
 
                 <div className="sm:col-span-1">
                   <label htmlFor="serviceType" className="field-label">
@@ -389,7 +419,7 @@ export default function BookingForm() {
                     className="sm:col-span-2 lg:hidden rounded-xl border-2 border-brand-700/40 bg-brand-50 px-4 py-3 text-base text-navy-800
                       dark:border-sky-500/50 dark:bg-navy-900 dark:text-mist-100"
                   >
-                    <FareSummary quote={quote} />
+                    <FareSummary quote={quote} isReturn={isReturn} />
                   </div>
                 )}
 
