@@ -1,36 +1,63 @@
 # Transfer service update: design spec
 
 Date: 2026-12-23
-Status: approved by Kemar, 2026-12-23
+Status: approved by Kemar, 2026-12-23. He chose design B on the same day; this revision builds it.
 Repos: `access-barbados` (site, public), `access-barbados-admin` (admin, private). Both on a branch `feat/transfer-service`.
 Builds on: `2026-11-17-return-trip-and-staff-email-design.md` and the specs it names. Anything not named here stays as those say.
 Source: Kemar's master file of 29 Nov 2026, taking only what makes sense for the website. This repo is public, so nothing from the file's internal sections appears here.
 
 ## 1. What this is
 
-A targeted update to a working site. The layout, the section order and the look stay. The site changes only where it is no longer true:
+A rebuild of the one-page site to design B, "The route", carrying the service change that started this spec.
+
+**Visual reference:** `docs/superpowers/mockups/2026-12-23-homepage-b2.html`. Open it at 375px and at 1440px, in light and in dark. It is the source for the layout, the order, the copy, the colours, the type and the spacing. This spec says only what the mock-up cannot show, and where the mock-up is not the truth (1.1).
+
+The site changes in six ways:
 
 1. **What we are.** A wheelchair transfer service: ordinary cars, the rider moves to a car seat with a caregiver's help, the driver folds and loads the wheelchair. Every claim of wheelchair-accessible vehicles goes, and so does copy that says drivers lift people.
 2. **The fare.** $40 base plus $4.50 per km by road, rounded up to a whole dollar. A return is still double.
 3. **Who can book.** The form asks for four confirmations and the server checks them.
 4. **Hours.** Sunday to Friday, 7am to 7pm. Closed Saturday. The public form and the public endpoint refuse anything else.
 5. **Paying.** Pay first by CIBC transfer. No cash. The bank details are never on the site: they come on WhatsApp once the ride is agreed.
+6. **Less to read.** Today's page has about 750 words outside its forms. The mock-up has about 300. The page answers five questions in the visitor's order: can you take me, what will it cost, how do I book, when are you open, how do I pay. Section 16 lists what goes.
 
-Still fixed: the "Coming soon" bar is untouched; the name Access Barbados and the logo stay; customers see the fare only (no distance, no rate, no formula); one `aria-live` region for the fare; integer fare maths; the server works out the price and never reads the browser's figure; the staff email is plain text; no new dependencies; no new database columns.
+Still fixed: the name Access Barbados and the logo stay; the "Coming soon" bar keeps today's wording; customers see the fare only (no distance, no rate, no formula); one `aria-live` region for the fare; integer fare maths; the server works out the price and never reads the browser's figure; the staff email is plain text; no new dependencies; no new database columns.
+
+### 1.1 Where the mock-up is not the truth
+
+The mock-up is one static file with typed-in data. Build these from the real thing:
+
+| In the mock-up | In the build |
+|---|---|
+| "Coming soon. Bookings open shortly." | Today's wording, unchanged: **Coming soon. We're still getting set up. Bookings open shortly.** It keeps `role="status"`. |
+| Phone, WhatsApp, email and hours typed in | From `CONTACT` in `lib/contact.ts`, as today. WhatsApp links keep `waMessage`. The large number under "How do I reach you?" prints `phoneDisplay` whole; there is no second format. |
+| "Skip to booking" | Today's skip link in `app/layout.tsx`, unchanged: "Skip to main content" to `#main`. The booking section is the first thing in `<main>`. |
+| `id="book-ride"` on the section, `id="book"` on the form | `id="book"` on the section, as today. The phone bar's Book link goes there. |
+| The brand is a link to `#top` | Plain logo and name, not a link. There is one page. |
+| A `<datalist>` of places | The real `LocationAutocomplete`, unchanged (6.1). |
+| A typed-in fare table behind the calculator | The real `RideQuote` (4.1, 4.4). |
+| A drawn island with pins and a route | Section 4.3. |
+| Field names `pickup`, `dropoff`, `date`, `time`, `service`, `needs` | Today's names (6.3). |
+| The Service type options | `lib/services.json`, as today (section 10). |
+| The board's km and coordinates | Provisional. Measured again by the builder (4.2). |
+| A short "Ride requested" message, and "Mockup: nothing was sent." | The ticket (6.6). |
+| Fonts from Google's servers | `next/font` (3.3). |
+| "© 2026" typed in | The year at build, as today's footer works it out. |
 
 ### Design rules that shaped this (`ui-design-rules`)
 
 | Rule | What it changed |
 |---|---|
-| Layout 1, main button stays put | "Request My Ride" does not move and is never disabled. |
-| Layout 2, labels above fields | The new hints sit under their fields; no placeholder carries a rule. |
-| Layout 3, errors say how to fix it | Every new error sits under its own field and names the fix (section 6.4). |
-| Layout 9, disabled buttons explain themselves | Avoided: the button stays live and the form explains what is missing. |
-| Layout 10, readable lines | New running text is capped at 65ch. |
-| Look: ruled rows beat cards | The new section uses a numbered list and ruled rows, no new cards. |
-| Look: status by shape and word | "We can help if" and "We can't help if" are headed in words, with a tick or a cross beside them, never colour alone. |
-| Copy | Sentence case, no em dashes, active verbs. |
-| Motion | Nothing new moves, so reduced motion needs no extra work. |
+| Layout 1, main button stays put | "Request my ride" is never disabled and never moves. |
+| Layout 2, labels above fields | Every field has its label above it. Hints sit under the field; no placeholder carries a rule. |
+| Layout 3, errors say how to fix it | Every field error sits under its own field and names the fix in one short line (6.4). |
+| Layout 10, readable lines | Running text is capped at 65ch. |
+| Look: ruled rows beat cards | The nine service cards and the four About cards go. The fare board, the confirmations and the terms are ruled rows. |
+| Look: one accent | Gold marks the three things to act on: the phone number, the fare, and "Request my ride". |
+| Look: status by shape and word | "Yes, if" rows carry a tick and "When can't you take me?" rows a cross, each beside words. A ticked box shows a drawn tick, not colour alone. |
+| Look: tabular figures | The fare and every board figure use `tabular-nums`. |
+| Copy | Sentence case, no em dashes, active verbs. Headings are the visitor's questions. |
+| Motion | The only movement is the scroll after a board row is pressed. It is instant under `prefers-reduced-motion: reduce`. |
 
 ## 2. Rules that apply everywhere
 
@@ -73,156 +100,152 @@ The hours live in code in both repos (two constants each). The "business hours" 
 
 A caregiver always rides, so when the number of people is given it must be 2 or more.
 
-## 3. Site: copy that changes
+## 3. Site: the page
 
-Exact final copy. Anything not listed is unchanged.
+The copy is the mock-up's, word for word, apart from the rows in 1.1. Nothing from today's page is kept unless the mock-up shows it.
 
-### 3.1 Page title and description (`app/layout.tsx`)
+### 3.1 Order, files and what is deleted
+
+Top to bottom: skip link, "Coming soon" bar, navy band (logo and name, hours, headline, lead, Call and WhatsApp buttons, "Can you take me? Yes, if"), then `<main id="main">` with the booking section (`id="book"`), the fare board, "When can't you take me?" beside "How do I pay?", and "How do I reach you?", then the footer, then the phone bar.
+
+| File | What happens |
+|---|---|
+| `app/page.tsx` | The new order. `RideQuoteProvider` still wraps `<main>`, so the board and the booking section share one ride. |
+| `components/Hero.tsx` | Rewritten: the "Coming soon" bar, the logo row, the hero and the "Yes, if" list. No script. The eyebrow, the "Book a ride" button and the six-place trust strip go. |
+| `components/FareQuote.tsx` | Becomes the trip card: Pickup, Drop-off, the trip control, the fare slab, the map box, the pay line (section 4). |
+| `components/BookingForm.tsx` | The section heading, the form beside the trip card, the ticket (section 6). |
+| `components/RideQuote.tsx` | Sections 4.1 and 4.4. `TripChoice` is restyled as the mock-up's ticked control and keeps `name="trip"`. |
+| `components/LocationAutocomplete.tsx` | Restyled. Gains one optional `error` prop (6.4). Behaviour unchanged. |
+| `components/FareBoard.tsx` (new) | The parish fare board (4.2). |
+| `components/Info.tsx` (new) | "When can't you take me?", "How do I pay?" with its fold, and "How do I reach you?". Plain markup, no script. The fold is a native `<details>`, closed. |
+| `components/Footer.tsx` | Rewritten to the mock-up's one line, plus the outline credit (4.3). |
+| `components/MobileActionBar.tsx` | Restyled: Call, WhatsApp, Book. Same links as today. |
+| `components/FareMap.tsx`, `components/TurnstileWidget.tsx`, `lib/locationiq.ts` | Not changed. |
+| `components/Header.tsx`, `Services.tsx`, `About.tsx`, `Contact.tsx` | **Deleted.** |
+
+**Checked before deleting:**
+
+- `TurnstileWidget` is imported by `Contact.tsx` and `BookingForm.tsx` only. `BookingForm` keeps it, so the file stays. Its "several widgets on one page" handling then has one user; leave it alone.
+- `lib/contact.ts` exports `CONTACT` and `waMessage`. Both are still used. `addressLine` was read only by the old footer: remove it from the type and the fallback. The synced `contact.json` may still carry the key; nothing reads it.
+- `Contact.tsx` holds its own submit handler and mailto builder. They go with the file. It posts to the booking form's endpoint (`NEXT_PUBLIC_BOOKING_ENDPOINT`), so that variable stays. Once section 8 is live the server would refuse those posts anyway: a message carries no confirmations.
+
+**Dead after the rebuild. Delete each one; grep first to confirm nothing else uses it:**
+
+- The header menu: `navLinks`, the mobile menu and `#mobile-nav`, the sticky header, and the effect that writes `--header-h`. With it go `scroll-padding-top` in `globals.css` and the `lg:top-[calc(var(--header-h…` class in `FareQuote.tsx`.
+- Anchors `#top`, `#services`, `#about`, `#contact` and `#quote`. The only anchors left are `#main` and `#book`.
+- The "Send a message" form and its fields `c-name`, `c-phone`, `c-email`, `c-message`.
+- The nine service cards and their icons, the four About points, the trust strip, the footer's link columns and its "All rights reserved" row.
+- `IslandOutline`'s hand-drawn path (4.3 replaces it), the "Clear map pins" button, and the second fare box inside the form (`lg:hidden`). `clearPins` itself stays: a successful send calls it.
+- The duplicate Pickup and Drop-off fields the form showed when there was no map token (6.7).
+- In `app/layout.tsx`: the three Montserrat `<link>` tags and `keywords`.
+- In `globals.css`: every `@utility`, colour, shadow and radius token that nothing uses once the components above are rewritten. Likely: `eyebrow`, `h-display`, `card`, `section`, `shadow-soft`, `shadow-card`, `radius-xl2`, and most of the `mist`, `brand`, `sky` and `whatsapp` steps.
+
+### 3.2 Page title, description and colour (`app/layout.tsx`)
 
 - `title`: **Access Barbados | Wheelchair Transfer Rides in Barbados**
 - `description`: **Door-to-door rides across Barbados for elderly people and people with mobility challenges who can move from a wheelchair to a car seat with a caregiver's help. Doctor, QEH, physio, shopping, church, airport.**
-- `keywords`: wheelchair transfer service Barbados; wheelchair transport Barbados; elderly transport Barbados; mobility transport Bridgetown; medical appointment transport Barbados; physio rides Barbados; QEH transport.
-- `openGraph.title`: **Access Barbados | Wheelchair Transfer Rides**
+- `openGraph.title` (the title shown when the link is shared): **Access Barbados | Wheelchair Transfer Rides**
 - `openGraph.description`: **Door-to-door rides across Barbados for people who can move from a wheelchair to a car seat with a caregiver's help. Call us, we'll be there.**
+- `openGraph.type` and `locale`: as today.
+- `keywords`: removed. Search engines ignore it.
+- `themeColor`: one value, `#0b1d3a`, the navy of the band. Today's two entries already hold that same value, so the browser bar does not change colour.
+- `colorScheme`: `light dark`, as today. Dark follows the device; there is no switch.
 
-### 3.2 Hero (`components/Hero.tsx`)
+### 3.3 Fonts and theme (`app/layout.tsx`, `app/globals.css`)
 
-| Place | Now | New |
-|---|---|---|
-| Eyebrow | Wheelchair-accessible rides • Across Barbados | **Wheelchair transfer rides • Across Barbados** |
-| Headline | Call us. We'll be there. | unchanged |
-| Lead, all sizes | Reliable, accessible transport for Barbadians who need a little extra care getting around. | **Door-to-door rides for people who can move from a wheelchair to a car seat with a caregiver's help.** |
-| Lead, from 640px only | Appointments, errands, family time… | **We fold the wheelchair and put it in the trunk. Doctor, QEH, polyclinic, physio, shopping, church, the airport.** |
-| Buttons | Call, WhatsApp, Book a ride | unchanged |
-| Hours line | Open {businessHours} | unchanged in code. Reads **Open Sunday to Friday, 7am to 7pm. Closed Saturday.** after the data edit in section 10. |
-| New line under the hours | none | A text link: **See who we can help** to `#how`. Same link style as "Prefer to talk? Call" in the form. |
+- **Fonts through `next/font/google`**, which downloads them at build and serves them from accessbim.com. No request goes to Google from a visitor's browser. `Barlow` at 400, 500 and 600; `Barlow_Condensed` at 600 and 700; `subsets: ["latin"]`; `display: "swap"`; each as a CSS variable on `<html>`. No italics: the mock-up uses none.
+- `globals.css` maps them in `@theme inline`: `--font-sans` to Barlow, `--font-display` to Barlow Condensed, each followed by the mock-up's fallbacks.
+- **Montserrat is removed**: nothing uses it once the page is rebuilt.
+- **Colours** are the two `:root` blocks of the mock-up, light and dark. Put them in `@theme`. Keep a token that already holds the value (`navy-900` `#0b1d3a`, `gold-400` `#ffc20e`, `gold-500` `#e8ae00`, `brand-700` `#1166cc`, `sky-500` `#2fb1ff`); add the others; delete the rest (3.1).
+- Body text is 18px. Fields are 56px high. Every link and button is at least 48px high. Corners are 6px. There are no shadows and no gradients.
+- Focus: the mock-up's 3px outline, blue on light surfaces and gold on navy and in dark. Keep it on every link, button, field, tick box, board row and `<summary>`.
+- The Leaflet rules under `.fare-map` in `globals.css` stay. Change only their colours, to the new tokens.
+- The mock-up uses `:has()` and the CSS `r` property on its drawn pins. `:has()` is already used on today's site. The drawn pins are not built (4.3), so `r` is not needed.
 
-Trust strip, same six places, same layout:
+## 4. Site: the fare
 
-| Now | New |
-|---|---|
-| On time, every ride | unchanged |
-| Trained, caring drivers | **Your caregiver rides with you** |
-| Wheelchair-ready vehicles | **We fold and load your wheelchair** |
-| Door-to-door service | unchanged |
-| Schedule in advance | **Pay first, no cash** |
-| Anywhere on the island | unchanged |
-
-### 3.3 Booking section (`components/BookingForm.tsx`, `RideQuote.tsx`)
-
-| Place | Now | New |
-|---|---|---|
-| Intro under "Tell us where you need to go." | Name and phone is all we need to get started. Share as much else as you like. We'll call back to confirm pickup time, address, and anything special you need. | **Your name, your phone number and four quick confirmations are all we need. We'll call or WhatsApp to confirm the time, the address and your fare.** |
-| Fare box, line 2, one way | We'll confirm the final fare when we call. | **We'll confirm your fare. Then you pay first by CIBC transfer. No cash.** |
-| Fare box, line 2, return | For the trip there and back. We'll confirm the final fare when we call. | **For the trip there and back. We'll confirm your fare. Then you pay first by CIBC transfer. No cash.** |
-| Success, paragraph 1 | Thanks. We'll call you back to confirm the pickup. If you need the ride today, give us a ring directly so we can sort it on the spot. | **Thanks. We'll call or WhatsApp you to confirm your ride and your fare. Then we'll send our CIBC details on WhatsApp so you can pay before the ride. Need the ride today? Call us.** |
-| Success, fare line | Estimated fare: $46 BBD. We'll confirm the final fare when we call. | **Estimated fare: $46 BBD.** (the sentence after it goes; paragraph 1 now says it) |
-| Success, unquoted | We'll confirm your fare when we call. | removed; paragraph 1 says it |
-
-"Estimated fare" stays as the label: waiting time can add to it, and a typed address with no pin has no fare yet.
-
-### 3.4 New section: How it works (`components/HowItWorks.tsx`, new)
-
-Placed **after the booking section and before Services**, so the form stays where it is. `id="how"`, the Services section's background and spacing. Not added to the header menu: the hero link and the form link reach it.
-
-Eyebrow: **How it works**
-Heading (h2): **Four steps, door to door.**
-
-An ordered list (`<ol>`), numbers shown, one column on a phone and two from 640px:
-
-1. **Book.** Use the form above, WhatsApp us, or call.
-2. **Pay first.** We confirm your fare and send our CIBC details on WhatsApp. You pay by bank transfer and send us the screenshot. We reply to confirm your ride.
-3. **Ride.** Your caregiver helps you into the car seat. Your driver folds the wheelchair or walker and puts it in the trunk.
-4. **Arrive safe.** Your driver takes the wheelchair out, your caregiver helps you back into it, and your driver waits until you are safely inside.
-
-Heading (h3): **Is this the right ride for you?**
-
-Two plain lists side by side from 768px, stacked on a phone. Each has a word heading and an `aria-hidden` icon (tick, cross).
-
-**We can help if**
-- You are elderly or find it hard to get around. You may use a wheelchair, a walker or a scooter.
-- You can move to a car seat, with your caregiver's help.
-- Your wheelchair, walker or scooter folds and fits in a car trunk.
-- A caregiver rides with you on every trip.
-
-**We're sorry, we can't help if**
-- You need to stay in your wheelchair during the ride.
-- You need a ramp van, a stretcher, a hoist, or medical care on the way.
-- You would be travelling without a caregiver.
-
-One paragraph under both: **We drive ordinary cars and SUVs, not ramp vans. Our drivers are not nurses and do not lift riders. Not sure? Message us on WhatsApp and we'll tell you honestly.** "Message us on WhatsApp" is the existing WhatsApp link.
-
-The lists describe what a rider can do, never a diagnosis. The file's "paraplegic" line is left out on purpose: some paraplegic people transfer well, and the rule that matters is staying in the chair.
-
-Heading (h3): **Paying, waiting and cancelling**
-
-A definition list (`<dl>`) as ruled rows, term above its text on a phone, beside it from 640px:
-
-| Term | Text |
-|---|---|
-| **Pay first** | Pay the full fare by CIBC FirstCaribbean transfer before the ride. For a return, pay for both ways up front. |
-| **Bank details** | We send them on WhatsApp once your ride is agreed. They only ever come from the WhatsApp number on this page. |
-| **No cash** | We never take cash and our drivers never collect money. If anyone asks you for cash, it is not our driver. Tell us on WhatsApp. |
-| **Waiting** | The first 30 minutes are free. After that it is $20 BBD an hour, agreed with you before the ride and added to what you pay. |
-| **Cancelling** | 24 hours or more before pickup: a full refund. Less than 24 hours: half back. If you are not there when we arrive: no refund. |
-
-Under the list, a native `<details>`, closed by default on every screen:
-
-- Summary: **Example fares to the QEH**
-- A table: **From**, **One way**, **Return**. Figures right-aligned with `tabular-nums`. A real `<table>` with `<th scope="col">`.
-- Under it: **By road from the centre of each area to the Queen Elizabeth Hospital. Your own fare comes from your two addresses in the calculator above.** "the calculator above" links to `#quote`.
-
-**Where the example figures come from.** New file `lib/example-fares.json`: a list of `{ "from": "Holetown", "km": 12.3 }`. The page works each fare out at build with `fareBbd(km, FARE_BASE, FARE_RATE)` and `fareLine`, so the table can never disagree with the calculator, and a new rate in the admin changes it at the next republish. No fare is typed by hand.
-
-The rows, in this order: Bridgetown, Warrens, Oistins, Holetown, St. George, Six Cross Roads, Speightstown, St. John, St. Lucy. The builder measures each once with the site's own `routeBetween` (the calculator's route call) from a named landmark to the QEH, and lists the landmark and the km in the plan for Kemar to see. Already measured, as a check at $40 + $4.50: St. George about $80, St. John about $119, Speightstown about $135, St. Lucy about $163.
-
-### 3.5 Services (`components/Services.tsx`)
-
-The nine cards are written in this file, not read from the admin.
-
-| Card | Change |
-|---|---|
-| Section intro | "One call. We'll plan the route, the timing, and the help you need." becomes **One call or message. We'll plan the route and the timing with you.** |
-| Wheelchair-Accessible Rides | Title **Wheelchair Transfer Rides**. Text: **Ordinary cars and SUVs with room for a folded wheelchair. Your caregiver helps you into the seat, and your driver folds the chair and loads it.** Same icon. |
-| Bill Payments | Replaced. It asks customers to hand a driver money, which the no-cash rule forbids, and the admin already has it switched off. New card, same place: title **Church & Worship**, text **Sunday service, a wedding, a funeral. We get you and your caregiver there in good time, and home again.** A simple building icon in the same style. |
-| Family Outings & Day Trips | "Sunday service." is removed from its text (the new card covers it). |
-| Medication Pickup & Drop-off | Last sentence becomes **We'll collect your prescription and bring it to your door for a small fee. Message us on WhatsApp to arrange it.** See open question 1. |
-| Airport & Cruise Transfers | "We'll meet you (or your guests) with the right vehicle, luggage and all." becomes **We'll meet you (or your guests) with room for the luggage and a folded wheelchair.** |
-| Doctor, Senior Care, Physio, Shopping | unchanged |
-
-### 3.6 About (`components/About.tsx`)
-
-The two paragraphs are unchanged. The four points:
-
-| Now | New |
-|---|---|
-| Bajan-owned, Barbadian-run: "…and answers the phone every time it rings." | Title unchanged. **A local team that knows the island and its people.** |
-| Standing weekly rides | unchanged |
-| We wait at appointments: "Short waits at the doctor's office come free…" | Title unchanged. **The first 30 minutes of waiting are free. No need to rush, no need to call a second ride home.** |
-| Help in, help out, help with bags: "Drivers stay until you're settled. They lift, fetch, and load…" | Title **Your driver handles the wheelchair**. **Your driver folds it, loads it and takes it out again, then waits until you are safely inside. Your caregiver helps you in and out of the seat.** |
-
-### 3.7 Contact and footer (`components/Contact.tsx`, `Footer.tsx`)
-
-- Contact intro: "We answer during the day and get back to after-hours messages first thing the next morning." becomes **We answer Sunday to Friday, 7am to 7pm, and reply to later messages when we next open.**
-- Footer blurb: "Reliable, wheelchair-accessible rides for Barbadians. Planned around your day, not ours." becomes **Wheelchair transfer rides across Barbados. Planned around your day, not ours.**
-- Footer, new small paragraph above the copyright row, `max-w-prose`: **Access Barbados is a wheelchair transfer service, not a ramp-van service. Riders must be able to move to a car seat with their caregiver's help, and a caregiver rides on every trip. Drivers are not medical staff and do not lift riders or give medical care.**
-- Footer quick links (640px and up): add **How it works** to `#how`, after "Book a Ride".
-- `lib/contact.ts` fallback and `lib/contact.json`: `businessHours` becomes `Sunday to Friday, 7am to 7pm. Closed Saturday.`
-
-Kept as they are: the tagline "Reliable. Accessible. Caring.", the header, the phone action bar, the WhatsApp opening message, the Contact form.
-
-## 4. Site: the fare in km
+### 4.1 The fare in km
 
 | File | Change |
 |---|---|
 | `lib/fare.json` | `{ "baseBbd": 40, "perKmBbd": 4.5 }` |
-| `lib/fare.ts` | `FARE_BASE`, `FARE_RATE` from the JSON. `toKm` replaces `toMiles`. `fareBbd(km, base, rate)` as in 2.1. `fareLine` unchanged. |
+| `lib/fare.ts` | `FARE_BASE`, `FARE_RATE` from the JSON. `toKm` replaces `toMiles`. `fareBbd(km, base, rate)` as in 2.1. `fareLine` unchanged. New `boardKm` (4.2). |
 | `components/RideQuote.tsx` | `toKm`, `fareBbd(km, FARE_BASE, FARE_RATE)`. The quote's `miles` field becomes `km`. `km === 0` is the "same place" state, as 0 miles is now. |
 | `scripts/sync-from-admin.mjs` | Reads `fare.baseBbd` and `fare.perKmBbd`. Fails (strict mode) unless `baseBbd` is a number from 0 up and `perKmBbd` is a number above 0. Writes both. Log line: `($40 + $4.5/km)`. |
 
 Places under about 50 m apart now count as the same place (it was about 80 m).
 
+### 4.2 The parish fare board (`components/FareBoard.tsx`, `lib/fare-board.json`)
+
+Eleven rows, one for each parish: the fare from a named landmark to the Queen Elizabeth Hospital, one way and return. It answers "what will it cost?" before the visitor types anything, and pressing a row starts that booking.
+
+**One data file,** `lib/fare-board.json`:
+
+```json
+{
+  "to": { "name": "Queen Elizabeth Hospital", "lat": 0, "lng": 0 },
+  "rows": [
+    { "parish": "St. Michael", "landmark": "Bridgetown, St. Michael", "lat": 0, "lng": 0, "km": 0 }
+  ]
+}
+```
+
+The rows, in the file's order, which is the order shown (nearest first): St. Michael, Bridgetown. St. George, St. George Parish Church. Christ Church, Oistins. St. James, Holetown. St. Thomas, Welchman Hall. St. Philip, Six Cross Roads. St. John, Four Roads. St. Joseph, Bathsheba. St. Peter, Speightstown. St. Andrew, Belleplaine. St. Lucy, St. Lucy Parish Church.
+
+**Filling the file.** The mock-up's coordinates and km are rough and are not used. The builder:
+
+1. Takes each landmark's `name`, `lat` and `lng`, and the hospital's, from the site's own address search (the LocationIQ result a customer would choose), so each pin lands where a customer's pin would.
+2. Measures each row once with the site's own `routeBetween`, from the landmark to the hospital, and stores `toKm(metres)`. This is a one-off run with Node and the map token. No script is committed.
+3. Lists the eleven landmarks, km and fares in the plan for Kemar to see.
+
+**Fares are never typed.** Each is `fareBbd(km, FARE_BASE, FARE_RATE)` at build, with the return as twice that. A new rate in the admin changes the board at the next republish. As a guide at $40 + $4.50: St. George about $80, St. John about $119, St. Peter about $135, St. Lucy about $163.
+
+**Markup.** The board is a client component, and the static export still writes its rows into the HTML, so **the fares are readable with JavaScript off**. Each row is a `<button type="button">` showing the parish, the landmark in the lighter text, and the two fares. Its accessible name is one sentence: "St. George, from St. George Parish Church: $80 one way, $160 return. Use this trip." The From, One way and Return headings are `aria-hidden`, because each button already says them. The board shows fares only: no km on screen.
+
+**Phone.** Under 640px the first four rows show, with a "Show all 11 parishes" button that becomes "Show fewer parishes" (`aria-expanded`, `aria-controls`). The seven other rows are hidden with a CSS class, not left out of the HTML. A `<noscript>` style rule shows them all and hides the button, so nothing is unreachable without JavaScript.
+
+**Pressing a row** calls `typePoint` twice: pickup becomes the row's landmark, drop-off becomes the hospital, both with their coordinates from the file. So the real pins are set, the map loads (4.3), and the live calculator quotes that trip. The page then scrolls to the booking section and puts focus in Full name. The scroll is smooth, or instant under reduced motion. One way or Return is left as the visitor had it.
+
+**The board and the live quote must not disagree.** The live calculator measures the road again, and a route can come back a tenth of a km different from the day the row was measured. That can move the fare by a dollar, and a visitor who pressed "$80" would see "$81". To avoid it:
+
+- `boardKm(pickup, dropoff)` in `lib/fare.ts` returns a row's km when the pickup's `lat` and `lng` equal that row's and the drop-off's equal the hospital's, exactly. Otherwise null.
+- `RideQuote` prices with `boardKm(…) ?? toKm(route.metres)`. So a trip that came from a row is priced from the row's own km and always shows the board's figure.
+- The route call still runs, for the line on the map. If it fails, the fare still shows from the row's km, and the map fits the two pins as it does today when a route fails.
+- Once the visitor drags a pin or types a new address, the coordinates no longer match and the quote is the live one.
+
+**The server still prices the booking itself** (section 8 and the 2026-11-17 spec), from its own route. Its figure can differ from the board's by a dollar for the same reason. That is true of every quote today and is why the label is "Estimated fare"; staff confirm the fare when they call. Real-app check 6 compares all eleven rows with a fresh live route. If any row is more than $2 out, the builder measures the file again.
+
+### 4.3 The map in the fare card
+
+The fare card shows **the real Leaflet map from today's site**, not the mock-up's drawn pins and route. `FareMap.tsx` is not changed, and it is still the only file that imports Leaflet.
+
+- **Before the map loads,** the gold map box shows the island's outline: one inline SVG path, `aria-hidden`, with no pins and no route. It replaces `IslandOutline`'s hand-drawn path with the mock-up's coastline (geoBoundaries, Barbados ADM0, simplified to 76 points, viewBox `0 0 300 380`). The mock-up's code that places pins on the drawing is not built.
+- **The whole map box is a button** while the outline shows, with the visible words **Pick on the map** under the outline. It calls `wantMap`, as "Pick places on the map" does today. It must fit in the box's present height at 320px wide. With no map token it is plain, not a button.
+- **When the map loads** is today's rule, unchanged: on that button, or when a typed suggestion is chosen. A board row counts, because it goes through `typePoint`. Nothing else loads it. So a visitor who only reads the page still causes no Leaflet code, no Leaflet CSS, no tile request and no call to `locationiq.com`.
+- This loads the map one step earlier than "once both places are pinned". It is the smaller change: no new state and no second trigger. It also keeps tapping the map to set a place, which today's site offers and which needs the map before any pin exists.
+- **Where the map sits.** Once wanted, the map box spans the full width of the trip card, under the fare slab: 240px high, 280px from 960px wide. Its 10px gold padding stays, so the map reads as set into the gold panel. The map has a 2px navy edge and square corners. Keep `isolate` on the box so Leaflet's layers stay under the phone bar and the suggestion lists.
+- **Hint.** `hintFor`'s line shows above the map only once the map is wanted, and stays linked with `aria-describedby`. "Loading the map…" and "The map didn't load. You can still type your pickup and drop-off above." are kept, inside the box.
+- **Credits.** The map keeps its own line, as today: © LocationIQ, © OpenStreetMap contributors. The outline ships, so the footer gains one small line: **Island outline: geoBoundaries, CC BY 4.0.** with "geoBoundaries" linked to `https://www.geoboundaries.org`.
+
+### 4.4 The fare slab
+
+The gold slab always shows one of these. It is not a live region: `RideQuoteProvider` keeps the page's single `aria-live` region and its present wording, so a fare is read out once. The mock-up's `aria-live` on the slab is not copied.
+
+| State | The slab shows |
+|---|---|
+| A place is missing | **Enter both places to see your fare.** |
+| Working | **Working out your fare…** |
+| Quoted | **Estimated fare**, then the figure as in the mock-up (**$80** with a small **BBD**), then **One way** or **There and back**. For a return the figure is the doubled fare. |
+| Both typed, but one has no pin, or the route failed, or there is no map token | **We'll confirm this fare when we call.** This replaces today's longer "We couldn't work out a fare just now…" line, in the slab and in the live region. |
+| Same place | Today's line: **Pickup and drop-off are the same place. Move one pin to get a fare.** |
+
+Under the slab, always: **We confirm your fare, then you pay first by CIBC transfer. No cash.**
+
+"Estimated fare" stays as the label: waiting time can add to it, and a typed address with no pin has no fare yet. `fareLine` still writes the fare for the live region, the ticket, the share text, the email fallback and the board's row names.
+
 ## 5. Site: hours
+
+Where the page says the hours, it prints `CONTACT.businessHours`: in the band and under "How do I reach you?". After the data edit in section 10 that reads **Sunday to Friday, 7am to 7pm. Closed Saturday.** The fallback in `lib/contact.ts` and the placeholder in `lib/contact.json` get the same text.
 
 In the booking form:
 
@@ -230,69 +253,140 @@ In the booking form:
 |---|---|
 | Pickup date | Hint under it: **Sunday to Friday.** |
 | Pickup time | `min="07:00" max="19:00"`. Hint under it: **Between 7am and 7pm.** |
-| Return pickup time | `min="07:00" max="19:00"`. Its hint becomes **Same day as your pickup, by 7pm. We'll confirm it when we call.** |
+| Return pickup time | Shown only for a return. `min="07:00" max="19:00"`. Hint: **Same day, by 7pm.** |
 
-Hints are linked with `aria-describedby`. The form is `noValidate`, so the checks in section 6.4 do the work; `min` and `max` only help the browser's time picker.
+Hints are linked with `aria-describedby`. The form is `noValidate`, so the checks in 6.4 do the work; `min` and `max` only help the browser's time picker.
 
 ## 6. Site: the booking form
 
-### 6.1 Mobility needs and people
+Everything the live form does today is kept: address search with pins, the honeypot, Turnstile, server errors, the email fallback, the no-token fallback, the return-time order check, and the same field names. What changes is the layout, the shorter messages, the four confirmations, the fold for optional fields, and the ticket.
 
-- "Caregiver riding along" leaves the Mobility needs list. It is now always true, and the confirmation below says it. The list is: Wheelchair user, Walker, Cane, Oxygen tank, Extra boarding time.
-- "Number of passengers (optional)" becomes **People riding, with the caregiver (optional)**. `min={2}`, placeholder `2`. The field name stays `passengers`.
+### 6.1 Fields
+
+| Field | Name sent | Needed? | Where |
+|---|---|---|---|
+| Pickup, Drop-off | `pickupLocation`, `dropoffLocation` and their `Lat` and `Lng` | Yes, new: see below | Trip card |
+| Trip: One way or Return | `isReturn` | One way by default | Trip card |
+| Full name | `name` | Yes | Form |
+| Phone | `phone` | Yes | Form |
+| Pickup date | `pickupDate` | No | Form |
+| Pickup time | `pickupTime` | No | Form |
+| Return pickup time | `returnTime` | No. Shown and sent only for a return. | Form |
+| The four confirmations | `canTransfer`, `aidFolds`, `caregiverRides`, `payFirst` | All four | Form |
+| People riding, with the caregiver | `passengers` | No. `min={2}`, `max={20}`, placeholder `2`. | Fold |
+| Service type | `serviceType` | No | Fold |
+| Mobility needs | `mobility` | No | Fold |
+| Email | `email` | No | Fold |
+| Anything else? | `notes` | No | Fold |
+
+- **Pickup and Drop-off are the real `LocationAutocomplete`,** with today's suggestions, pins and behaviour. The trip card always holds them, with or without a map token.
+- **They are now needed** before sending, as the mock-up shows: today a request can arrive with no places at all. Any typed text passes; a pin is not needed. This is a check in the browser only. The server still accepts a blank, so nothing in section 8 changes.
+- The labels carry no asterisk and no "(optional)", as in the mock-up. The fold's summary says "(optional)" once for everything inside it.
+- **Mobility needs** values, as sent today: Wheelchair user, Walker, Cane, Oxygen tank, Extra boarding time. "Caregiver riding along" leaves the list: it is now always true, and a confirmation says it.
+- **Service type** options are the labels in `lib/services.json`, synced from the admin (section 10). The first option is "Choose a service".
+- Placeholders are examples only, as in the mock-up: "Home or care home", "Hospital, church, shop".
 
 ### 6.2 The confirmations
 
-A `<fieldset>` after Mobility needs and before "Anything else?", full width.
-
-- Legend: **Please confirm** with the note **(all four are needed)** in the lighter weight used for "(optional)".
-- Four native checkboxes, one per row on every screen size, in the Mobility-needs option styling (48px high, `has-checked` border and tint, so a ticked box is marked by more than colour: the tick itself). Names `canTransfer`, `aidFolds`, `caregiverRides`, `payFirst`.
+A `<fieldset>` under the date and time, as in the mock-up. Legend: **Please confirm** with the note **(all four are needed)**. Four native checkboxes drawn as the mock-up's ruled rows, each at least 48px high. Nothing is pre-ticked. A successful send clears them.
 
 | Name | Label |
 |---|---|
-| `canTransfer` | **The rider can get into a car seat, with the caregiver's help.** |
-| `aidFolds` | **Any wheelchair, walker or scooter coming along folds and fits in a car trunk.** Hint under the label, same row: **Bringing none? Tick this too.** |
-| `caregiverRides` | **A caregiver will ride along for the whole trip.** |
-| `payFirst` | **I agree to pay the fare first by CIBC transfer, before the ride. No cash.** |
+| `canTransfer` | **The rider can get into a car seat with the caregiver's help.** |
+| `aidFolds` | **Any wheelchair, walker or scooter folds and fits in a car trunk.** Hint in the same row: **Bringing none? Tick this too.** |
+| `caregiverRides` | **A caregiver rides along for the whole trip.** |
+| `payFirst` | **I'll pay the fare first by CIBC transfer. No cash.** |
 
-- Under the four, always shown: **Not sure about one of these? [See who we can help](#how) or message us on WhatsApp.**
-- Nothing is pre-ticked. A successful send clears them (`form.reset()` already does).
+The drawn boxes are styled native inputs, so Space ticks them and a screen reader hears a checkbox.
 
 ### 6.3 What is sent
 
-The POST body gains four booleans: `canTransfer`, `aidFolds`, `caregiverRides`, `payFirst`. The mailto fallback gains one line: `Confirmed: can transfer, aid folds, caregiver rides, pays first by CIBC`. The same checks run before either path.
+The POST body keeps every key it has today, spelled as today: `company`, `name`, `phone`, `email`, `pickupDate`, `pickupTime`, `isReturn`, `returnTime`, `pickupLocation`, `pickupLocationLat`, `pickupLocationLng`, `dropoffLocation`, `dropoffLocationLat`, `dropoffLocationLng`, `serviceType`, `passengers`, `mobility`, `notes`, `turnstileToken`. It gains four booleans: `canTransfer`, `aidFolds`, `caregiverRides`, `payFirst`. No fare is sent.
+
+- A field inside the closed fold is still in the page and is still sent.
+- **The honeypot** stays: the hidden `company` field. When it is filled, nothing is sent and the visitor sees the ticket, as today they see the thank-you.
+- **Turnstile** stays, drawn only when there is a site key, between the fold and the button. Its token is cleared after a send.
+- **The email fallback** stays for a build with no booking endpoint: the same lines as today, plus `Confirmed: can transfer, aid folds, caregiver rides, pays first by CIBC`. The same checks run before either path.
 
 ### 6.4 Errors
 
-New checks run on submit, after name and phone and before the Turnstile check. Nothing is sent while any fails. Each message sits **under its own field** in the form's error colours, with an "Error:" prefix for screen readers; the field gets `aria-invalid="true"` and the message's id is added to its `aria-describedby`. Focus moves to the first field with an error, which also scrolls it into view. A message clears when its field changes. The bottom alert box is not used for these; it keeps name and phone, the return-time order, Turnstile, and anything the server says.
+On "Request my ride" every check runs at once. Nothing is sent while any fails. Each message sits **under its own field** in the error colour, with an "Error:" prefix for screen readers. The field gets `aria-invalid="true"`, and the message's id joins its `aria-describedby` beside the hint. A message clears when its field changes.
 
-| Check | Message |
+| Check | Message under the field |
 |---|---|
-| Pickup date is a Saturday | **We're closed on Saturdays. Choose a day from Sunday to Friday.** |
-| Pickup time outside 07:00 to 19:00 | **We drive between 7am and 7pm. Choose a pickup time in those hours.** |
-| Return time outside 07:00 to 19:00 | **We drive between 7am and 7pm. Choose a return pickup time in those hours.** |
-| People is 1 | **A caregiver rides along, so at least 2 people travel. Enter 2 or more.** |
-| `canTransfer` not ticked | **Our cars have ordinary seats and no ramp, so we can only take riders who can move to a car seat. If that isn't possible, we're sorry, we can't help with this trip.** |
-| `aidFolds` not ticked | **Our cars only have trunk space for one that folds. We're sorry, we can't carry one that doesn't.** |
-| `caregiverRides` not ticked | **Our drivers are not nurses and do not lift riders, so a caregiver needs to ride along to help.** |
-| `payFirst` not ticked | **We take payment by CIBC transfer before every ride, and never cash. Tick this to book.** |
+| Pickup is blank | **Enter where we collect you.** |
+| Drop-off is blank | **Enter where you are going.** |
+| Full name is blank | **Enter your full name.** |
+| Phone is blank | **Enter a number we can call.** |
+| Pickup date is a Saturday | **We're closed on Saturdays. Choose another day.** |
+| Pickup time outside 07:00 to 19:00 | **Choose a time from 7am to 7pm.** |
+| Return time outside 07:00 to 19:00 | **Choose a time from 7am to 7pm.** |
+| Return time not after the pickup time | **Choose a time after your pickup time.** Today this shows in the box at the bottom, as "Your return pickup time needs to be after your pickup time." |
+| People is 1 | **A caregiver rides too. Enter 2 or more.** |
+| A confirmation is not ticked | **Tick this to book.** under each unticked box |
 
-The submit button stays enabled and in its place. An unticked box is how a customer says "no"; the message under it is the kind explanation, and the WhatsApp line under the group is the way on.
+- When any confirmation is unticked, one line shows under the group: **If one of these isn't possible, we're sorry, we can't take this trip. Not sure? Message us on WhatsApp.** "Message us on WhatsApp" is the WhatsApp link. An unticked box is how a customer says "no"; this line is the kind answer and the way on.
+- **The summary** sits above the button with `role="alert"`: **One thing to fix. It is marked above.** or **3 things to fix. They are marked above.**
+- **Focus** moves to the first field with an error, which scrolls it into view. If that field is in the closed fold, the fold opens first.
+- **Then Turnstile.** When there is a site key and no token, the summary reads **Complete the check above, then press Request my ride again.** This runs after the field checks, as today, so a token is never spent on a form with errors.
+- **A server refusal** (section 8), or a failed send, shows its text in the same summary box. Today's fallback lines are kept: "Your request didn't go through. Please try again or call us." and "Something went wrong. Please call us."
+- The button reads **Sending…** and is disabled only while a send is in flight, as today.
 
-A server refusal (section 8) arrives as text and shows in the bottom alert box as it does today.
+### 6.5 The fold: "Add more details (optional)"
 
-### 6.5 Site files
+A native `<details>`, closed by default, holding People riding, Service type, Mobility needs, Email and Anything else. Its `<summary>` is at least 48px high and has the focus outline. Enter or Space opens it. It stays as the visitor left it after a failed send.
+
+### 6.6 The ticket: after a send
+
+The mock-up's short "Ride requested" message is replaced by a ticket. It takes the form's place; the trip card beside it empties, as today. Built in the page's own parts: the 2px edge and 6px corners of the trip card, a navy head, a dashed rule under the head, the gold fare slab, and ruled rows.
+
+1. **Head:** "Access Barbados" and the heading (h3) **Ride requested**.
+2. **Fare slab,** as in the trip card: **Estimated fare**, the figure, **One way** or **There and back**. With no quote it reads **We'll confirm this fare when we call.**
+3. **Rows,** a `<dl>`: **From**, **To**, **Date**, **Time**, **Trip**.
+   - Date reads like "Tue, 17 Nov", worked out from the `YYYY-MM-DD` text in UTC so no time zone shifts it. Blank reads **To be agreed**.
+   - Time reads like "9:00 am". Blank reads **To be agreed**.
+   - Trip is **One way**, or **Return**, or **Return, pickup 3:30 pm** when a return time was given.
+4. **No cash,** set as a short label beside the pay line: **We confirm your fare, then you pay first by CIBC transfer.**
+5. **We'll call or WhatsApp to confirm. Need the ride today? Call us.** "Call us" is the phone link.
+6. Two buttons: **Send to family on WhatsApp** (gold) and **Book another ride** (plain).
+
+- The ticket's values are copied before the form is reset: places, date, times, trip and fare. Today's `Sent` state grows to hold them.
+- Focus moves to the "Ride requested" heading. That reads it out, so the ticket has no live region of its own.
+- **Book another ride** brings the empty form back and puts focus in Pickup.
+- **Send to family on WhatsApp** is a link to `https://wa.me/?text=` followed by the encoded text below, opened in a new tab with `rel="noopener"`. It names no recipient: WhatsApp asks the customer who to send it to. Nothing is sent until they choose.
+
+```
+Access Barbados ride requested
+From: Four Roads, St. John
+To: Queen Elizabeth Hospital
+Tue, 17 Nov, 9:00 am
+Return pickup: 3:30 pm
+Estimated fare: $238 BBD return
+Pay first by CIBC transfer, no cash.
+Access Barbados +1 (246) 241-4607
+```
+
+- The text says **Pay first**, never "Paid": nothing has been paid when the ticket shows.
+- It carries **no customer name and no customer phone**. The last line is the business number, `phoneDisplay`.
+- The return line shows only for a return with a time. The fare line is left out when there is no quote. A blank date or time is left out of its line.
+- The text is built by one pure function, `shareText`, in `lib/booking-rules.ts`, so a test can hold these rules.
+
+### 6.7 With no map token, or no endpoint
+
+- **No map token:** the trip card is the same card. The two address fields take plain text, the slab reads "We'll confirm this fare when we call." once both are typed, the outline shows and is not a button, and no fare is worked out. This replaces today's second copy of the address fields inside the form.
+- **No booking endpoint:** the email fallback in 6.3.
+- **No Turnstile key:** no widget and no check, as today.
+
+### 6.8 Site files
 
 | File | Change |
 |---|---|
-| `lib/booking-rules.ts` (new), `lib/booking-rules.test.ts` (new) | `hoursError(date, time, returnTime)` returning `{ field, message } \| null`, and the confirmation messages keyed by name. Pure, no React. |
-| `components/BookingForm.tsx` | Sections 3.3, 5, 6. |
-| `components/HowItWorks.tsx` (new), `app/page.tsx` | Section 3.4; one line in the page. |
-| `lib/example-fares.json` (new) | Section 3.4. |
-| `components/Hero.tsx`, `Services.tsx`, `About.tsx`, `Contact.tsx`, `Footer.tsx`, `app/layout.tsx`, `lib/contact.ts`, `lib/contact.json` | Copy. |
-| `lib/fare.ts`, `lib/fare.json`, `lib/fare.test.ts`, `components/RideQuote.tsx`, `scripts/sync-from-admin.mjs` | Section 4. |
-
-Not changed: `Header.tsx` (the bar stays), `MobileActionBar.tsx`, `FareMap.tsx`, `FareQuote.tsx`, `LocationAutocomplete.tsx`, `lib/locationiq.ts`, `globals.css`.
+| `lib/booking-rules.ts` (new), `lib/booking-rules.test.ts` (new) | `hoursErrors(date, time, returnTime)`, which returns a message for each of `pickupDate`, `pickupTime` and `returnTime` that fails (the Saturday rule, the hours, and the return-after-pickup order), and `shareText`. Pure, no React. |
+| `lib/fare-board.json` (new) | Section 4.2. |
+| `lib/fare.ts`, `lib/fare.json`, `lib/fare.test.ts`, `scripts/sync-from-admin.mjs` and its test | Sections 4.1 and 4.2. |
+| `lib/contact.ts`, `lib/contact.json` | Hours text; `addressLine` leaves the type and the fallback. |
+| `app/layout.tsx`, `app/globals.css`, `app/page.tsx` | Sections 3.1 to 3.3. |
+| `components/` | The table in 3.1. |
 
 ## 7. Admin: the fare in km
 
@@ -372,13 +466,17 @@ These live in the admin's database, not in code. Do them before the site is depl
 
 | # | Where | Edit |
 |---|---|---|
-| 1 | Settings, Services | **Hide** "WAV - Wheelchair Accessible Transport Sourcing / On Request". Hide, not delete: past bookings keep their service. |
-| 2 | Settings, Services | Read every label and description, hidden ones too. Remove "accessible vehicles", "WAV", "ramp" and "wheelchair accessible" wherever they appear. Known: the "Senior care home visit / pickup" description ends "…with patient drivers and accessible vehicles."; change the ending to "…with patient drivers." |
-| 3 | Settings, Services | "Medication pickup & drop-off": **Hide**, if Kemar agrees (open question 1). |
+| 1 | Settings, Services | **Hide** "WAV - Wheelchair Accessible Transport Sourcing / On Request" and "Medication pickup & drop-off". Hide, not delete: past bookings keep their service. "Bill payments" stays hidden. |
+| 2 | Settings, Services | Read every label and description, hidden ones too. Remove "accessible vehicles", "WAV", "ramp" and "wheelchair accessible" wherever they appear. Known: the "Senior care home visit / pickup" description ends "…with patient drivers and accessible vehicles."; change the ending to "…with patient drivers." The site no longer prints descriptions, but the admin does. |
+| 3 | Settings, Services | **Add** a service with the label `Church & worship` and the description `Sunday service, a wedding, a funeral. There in good time, and home again.` Then set the order, so the site's list reads: Medical appointment, Senior care home visit / pickup, Physiotherapy, Shopping, Church & worship, Family outing / day trip, Airport transfer, Cruise terminal pickup, Other. |
 | 4 | Settings, Contact | Business hours: `Sunday to Friday, 7am to 7pm. Closed Saturday.` |
 | 5 | Settings, Fare | After the admin is deployed: confirm it shows base 40 and rate 4.50. |
 
 Hiding a service takes it out of the site's list and out of the admin's manual-booking list. The public endpoint still matches a hidden service by name, so nothing breaks for a page left open.
+
+Medication pickup is not a ride, so it is not in the form's list: nobody could honestly tick the four confirmations for it. The page says "Need a prescription collected? Arrange it on WhatsApp, for a small fee." Staff who take one by phone file it under "Other".
+
+The form's list is whatever the admin's visible services are at the last republish. No service name is written in the site's code.
 
 ## 11. Release order
 
@@ -414,15 +512,23 @@ The builder writes each test first and watches it fail. `node --test`, no new to
 - **"integer maths":** `fareBbd(4.4, 0, 12.5)` is 55, not 56.
 - **"no fare":** km 0, rate 0, rate NaN and base -1 each give null. Base 0 gives a fare.
 - **"a return is twice the one-way fare":** `fareLine(119, true)` is "$238 BBD return". The existing `fareLine` cases still pass.
-- **"example fares":** every row of `example-fares.json` has a name and a km above 0, and `fareBbd` gives each a fare.
+- **"the fare board":** `fare-board.json` has eleven rows with eleven different parishes. Every row has a landmark, a km above 0 and a point that `inBarbados` accepts, and so does the hospital. `fareBbd` gives each row a fare, and the rows are in rising order of km.
+- **"boardKm":** a row's own point with the hospital's point gives that row's km. The same pickup moved by 0.0001 of a degree gives null. The hospital as pickup and the landmark as drop-off gives null. A blank point gives null.
 - The `toMiles` tests are deleted with the function.
 
 ### Site, `lib/booking-rules.test.ts` (new)
 
-- **"Saturday is closed":** 2026-12-26 (a Saturday) gives the Saturday message on the date field. 2026-12-25 (Friday) and 2026-12-27 (Sunday) give null.
-- **"hours":** 06:59 and 19:01 give the pickup message; 07:00 and 19:00 give null. The same for the return time, with its own message and field.
-- **"blanks pass":** no date, no time and no return time give null.
-- **"order":** a Saturday with a 06:00 time gives the Saturday message.
+- **"Saturday is closed":** 2026-12-26 (a Saturday) gives the Saturday message for `pickupDate`. 2026-12-25 (Friday) and 2026-12-27 (Sunday) give none.
+- **"hours":** 06:59 and 19:01 give the hours message for `pickupTime`; 07:00 and 19:00 give none. The same for the return time, under `returnTime`.
+- **"return after pickup":** pickup 10:00 with return 10:00 or 09:00 gives the order message for `returnTime`; 10:01 gives none. A return time outside the hours gives the hours message, not the order message.
+- **"blanks pass":** no date, no time and no return time give nothing.
+- **"every failing field is reported":** a Saturday with a 06:00 time gives both messages. (The server's copy gives the Saturday one first: section 8.)
+- **"shareText":** a full return booking equals the block in 6.6, line for line. A one-way booking has no return line. With no fare there is no fare line. Whatever the input, the text contains "Pay first" and never "Paid".
+- **"shareText carries no customer details":** `shareText` takes no name and no phone argument, and its text for a booking made as "Jane Doe, +12465550123" contains neither.
+
+### Site, `scripts/sync-from-admin.test.mjs`
+
+- The existing cases, moved to the new shape: `fare.baseBbd` 40 and `fare.perKmBbd` 4.5 write `{ "baseBbd": 40, "perKmBbd": 4.5 }`. A null, a missing key, a base of -1 or a rate of 0 fails in strict mode.
 
 ### Admin, `lib/fare.test.ts`
 
@@ -453,60 +559,105 @@ Against the real admin and a temporary copy of Kemar's data, then the live pair 
 3. `/api/public/sync` returns `fare.baseBbd` 40 and `fare.perKmBbd` 4.5 and no `perMileBbd`. Blank the base in the database copy: `baseBbd` is null and the site's strict sync fails.
 4. Site: QEH to Oistins. Note the fare. Send the booking. The admin and the email show the same fare, in km. An old booking still shows its old price, now beside km.
 5. Return: the fare doubles on the site and in the admin.
-6. The example table matches the calculator: pick Holetown's landmark and the QEH in the calculator and compare with the Holetown row. The four checked rows are within a dollar or two of $80, $119, $135 and $163.
-7. Send with no confirmations ticked: four messages, one under each box, focus on the first, nothing sent (network panel). Tick them one at a time: each message clears.
-8. Pick a Saturday: the message shows under the date. Pick 6:30am, then 7:30pm: the message shows under the time. The same for a return time.
-9. Enter 1 person: the message shows under the field.
-10. Post straight to the endpoint: all four false; a Saturday; 06:00; a 20:00 return; 1 person. Each answers 400 with its message, and no booking is saved. Post a valid body with a made-up price: the stored price is the server's.
-11. In the admin, make a manual booking for a Saturday at 9pm with one passenger. It saves.
-12. The service list on the site has no WAV entry. The page has no "accessible vehicle", "WAV", "ramp-ready", "wheelchair-ready" or "lift" claim (search the built HTML). The only "ramp" is in "not a ramp-van service" and "not ramp vans".
-13. The built HTML and the repo hold no bank account details.
-14. Screen reader: the confirmations are announced as a group named "Please confirm"; each error is read with its box; the fare is still read once.
-15. Keyboard only: reach each checkbox, tick with Space, open the example fares with Enter.
-16. At 375px wide the booking section starts no more than 40px lower than it does today (657px), and the form no more than 40px lower (1,656px).
-17. The "Coming soon" bar is unchanged. Load the site and touch nothing: still no `locationiq.com` request and no Leaflet file.
-18. Typecheck, tests and a production build pass in both repos.
+6. **The board.** Press each of the eleven rows in turn. Pickup and Drop-off fill, the map shows both pins and the route, focus is in Full name, and the slab shows exactly the row's one-way figure; choose Return and it shows the row's return figure. Then, for each row, type the same two places by hand and choose them from the suggestions: the live fare is within $2 of the row. Drag a pin after pressing a row: the fare changes to a live one.
+7. **JavaScript off.** All eleven rows and their fares are readable on a phone-width screen, with no "Show all" button. The phone number, the hours, the "Yes, if" list and the pay line are readable.
+8. Send with nothing filled in: a message under Pickup, Drop-off, Full name, Phone and each of the four boxes, the group line, the summary "8 things to fix. They are marked above.", focus in Pickup, nothing sent (network panel). Fix them one at a time: each message clears.
+9. Pick a Saturday: the message shows under the date. Pick 6:30am, then 7:30pm: the message shows under the time. For a return, pick a return time before the pickup time, then 7:30pm: each message shows under the return time.
+10. Open the fold, enter 1 person, close the fold and send: the fold opens, the message shows under the field and focus is in it.
+11. Post straight to the endpoint: all four false; a Saturday; 06:00; a 20:00 return; 1 person. Each answers 400 with its message, and no booking is saved. Post a valid body with a made-up price: the stored price is the server's.
+12. In the admin, make a manual booking for a Saturday at 9pm with one passenger. It saves.
+13. **The send is the same as today's.** Send a full return booking with every field in the fold filled. The request body has today's keys and the four booleans (6.3). The admin shows the service, the people, the mobility needs, the email and the notes. Fill the honeypot by hand: the ticket shows and no request is made.
+14. **Fallbacks.** Build with no map token: one pair of address fields, no map button, the booking still sends. Build with no endpoint: the email opens with the lines in 6.3. With a Turnstile key: sending before the check finishes shows the Turnstile line, and a token is not spent on a form with errors.
+15. **The ticket.** After a send it shows the places, date, time, trip and fare that were sent. "Send to family on WhatsApp" opens WhatsApp with the text in 6.6: it says "Pay first", and it holds no name and no customer phone. Check the link's address as well as the WhatsApp screen. "Book another ride" brings back an empty form.
+16. The service list on the site matches section 10: Church & worship is there; WAV, Medication pickup and Bill payments are not. Search the built HTML: no "accessible vehicle", "WAV", "ramp-ready", "wheelchair-ready" or "lift" claim. The only "ramp" is in "a ramp van", and the only "lift" is in "do not lift riders".
+17. The built HTML, the built scripts and the repo hold no bank account details.
+18. **Nothing loads early.** Load the site and touch nothing: no request to `locationiq.com`, no Leaflet file, and no request to `fonts.googleapis.com` or `fonts.gstatic.com`. The fonts come from accessbim.com. Press "Pick on the map": the map loads, with its LocationIQ and OpenStreetMap credit. The footer credits geoBoundaries.
+19. The "Coming soon" bar reads as it does today.
+20. Screen reader: the confirmations are announced as a group named "Please confirm"; each error is read with its field; the summary is read once; a fare is read once; a board row is read as one sentence; the ticket's heading is read after a send.
+21. Keyboard only: reach every field, tick with Space, change the trip with the arrow keys, open both folds with Enter, press a board row with Enter, and see the focus outline at every stop.
+22. At 375px wide the Full name field starts no lower than 1,400px (today 1,656px), and the page is under half today's height (9,400px). Nothing scrolls sideways at 320px, 375px or 1440px, with Return chosen and the board open. The whole page read through the address fields at 320px: no text is cut off.
+23. Contrast, measured with a tool in light and in dark: body text, hints, error text, the text on gold, the text on navy, and every focus outline pass WCAG AA.
+24. Firefox and Safari as well as Chrome: the drawn tick boxes, the trip control and the phone bar look and work the same.
+25. Typecheck, tests and a production build pass in both repos.
 
 ### Screens for the design check
 
-Phone (375px) and desktop, light and dark:
+Phone (375px) and desktop (1440px), light and dark, each beside the mock-up:
 
-1. Hero.
-2. The form with the confirmations, untouched; then with all four errors; then with a Saturday and an out-of-hours time.
-3. The fare box, one way and return, with the new second line.
-4. The success screen with a fare.
-5. How it works: the steps, the two lists, the rows, and the example fares open.
-6. Services, About and the footer.
+1. The top of the page: the bar, the band and the start of the booking section.
+2. The trip card: empty; with one place; with a fare, one way and return; with the real map loaded; with "We'll confirm this fare when we call."
+3. The form: untouched; with the fold open; with every error; with a Saturday and an out-of-hours time.
+4. The ticket: with a fare, and without one.
+5. The fare board: on a phone closed and open; on a desktop in two columns.
+6. "When can't you take me?", "How do I pay?" with its fold open, "How do I reach you?", the footer and the phone bar.
 7. Admin: Fare settings (clean, and with an error under each field), the Settings summary, and a booking page showing km.
 
 ## 13. Out of scope
 
 - Everything in the master file that is not for customers, and its advertising and WhatsApp reply texts.
 - Bank details on the site, in the repo, or in any email this system sends.
-- The "Coming soon" bar. The name and the logo. The tagline "Reliable. Accessible. Caring."
+- Changing the name, the logo, or the wording of the "Coming soon" bar. Taking the bar down is a later, separate step.
+- Photographs. The business has none of its own cars or people yet, and stock or made-up pictures would not be honest. The design does not need one.
+- Testimonials, ratings, counts, staff names, years in business. None exist to quote.
+- A second page, a menu, or a section for each service.
+- A light and dark switch. The page follows the device.
 - The question "what fare did the calculator show?": the site already knows.
 - A promise to reply within 15 minutes.
-- Showing the base, the rate or the distance to customers.
+- Showing the base, the rate or the distance to customers, on the board as much as in the calculator.
+- Fares between any two parishes. The board prices trips to the QEH; the calculator prices the rest.
+- Pins and a route drawn on the island outline. The real map shows them.
 - Storing the confirmations, or showing them on admin screens.
 - Charging for waiting time in the fare. Staff agree it and add it by hand.
 - Refunds and cancellations in the admin. The site states the terms; staff apply them.
 - Restricting admin manual bookings to the hours.
 - Refusing past dates, or changing the 20-person limit on the people field.
 - Reading the hours from Contact settings. They are constants in code.
-- A page section or menu entry per service, and new services in the admin list.
-- Putting "How it works" in the header menu.
-- Moving every existing form error under its field. Only the new checks sit under theirs.
+- Sending the ticket by email or SMS, or saving it. It is a screen and a WhatsApp link.
+- Any change to the admin beyond sections 7 to 10.
 
 ## 14. Open questions for Kemar
 
-1. **Medication pickup.** Nobody rides, so the customer cannot honestly tick "can get into a car seat" or "a caregiver will ride along". This spec keeps the card, says "message us on WhatsApp to arrange it", and hides it from the booking form's list. Is that right, or should it go altogether? And does the customer pay for the medicine by transfer too?
-2. **Bill payments.** The card asks customers to hand a driver money. The admin already has the service hidden, so this spec swaps the card for Church & Worship. Agreed?
-3. **Is 7pm the last pickup, or the time the last ride must end?** This spec allows a pickup or a return pickup at 7:00pm exactly.
-4. **Waiting.** Is $20 charged for each started hour, or by the part hour? The site only says "$20 BBD an hour".
-5. **No WhatsApp.** The site says the bank details come on WhatsApp. What should staff do for a customer who gave a landline?
+None of these stops the build. Each has a working answer in this spec.
+
+1. **Is 7pm the last pickup, or the time the last ride must end?** This spec allows a pickup or a return pickup at 7:00pm exactly.
+2. **Waiting.** Is $20 charged for each started hour, or by the part hour? The site only says "$20 BBD an hour".
+3. **No WhatsApp.** The site says the bank details come on WhatsApp. What should staff do for a customer who gave a landline?
+4. **Prescriptions.** The page says "for a small fee". Is there a set fee, and does the customer pay for the medicine by transfer too?
+5. **The eleven landmarks** (4.2). Are these the places you would price each parish from? St. Thomas has no obvious centre; this spec uses Welchman Hall.
+6. **Pickup and drop-off are now needed** before a request is sent (6.1). Today a request can arrive with a name and a phone number only. Say if you would rather keep that.
+7. **Section 16** lists what a visitor loses. Object to any line and it comes back.
 
 ## 15. Summary for Kemar
 
-The site stops promising wheelchair-accessible vehicles and says plainly what the service is: a car, a caregiver who helps the rider into the seat, and a driver who folds and loads the wheelchair. The hero, the service cards, the About points and the footer are reworded; nothing moves. One short new section sits under the booking form: the four steps, who we can and cannot help (by what the rider can do, never by diagnosis), paying first by CIBC transfer, no cash, waiting, cancelling, and a fold-away list of example fares to the QEH that is worked out by the calculator's own formula. The bank details are never on the site.
+The site is rebuilt to the design you chose, B. It says plainly what the service is: a car, a caregiver who helps the rider into the seat, and a driver who folds and loads the wheelchair. It has well under half of today's words. The top shows the phone number and three ticks for "Can you take me?". The booking form comes straight after, with the fare in a gold panel as soon as both places are in, and the real map. Name, phone, date, time and four confirmations are on show; the rest sits behind "Add more details". After a send, the customer gets a ticket they can pass to family on WhatsApp. It says "pay first", never "paid", and holds no name or number of theirs.
 
-The fare becomes $40 plus $4.50 per km, with both figures editable in the admin's Fare settings. Old bookings keep their price. The form asks for four confirmations and explains kindly when one is missing; the server refuses a booking without them, on a Saturday, or outside 7am to 7pm. Staff can still enter anything by hand. The staff email says the four points were confirmed and shows distance in km. No new database columns. Release is admin first, site straight after, at a quiet hour, with a one-click way back.
+Below the form, a board gives the fare to the QEH from each of the eleven parishes, worked out by the calculator's own formula; pressing a parish starts that booking. Then three short answers: when we can't take you, how to pay, how to reach us. The message form, the service cards, the About section and the menu go (section 16). The bank details are never on the site.
+
+The fare becomes $40 plus $4.50 per km, with both figures editable in the admin's Fare settings. Old bookings keep their price. The server refuses a booking without the four confirmations, on a Saturday, or outside 7am to 7pm. Staff can still enter anything by hand. The staff email says the four points were confirmed and shows distance in km. No new database columns. Release is admin first, site straight after, at a quiet hour, with a one-click way back.
+
+## 16. What a visitor loses compared with today
+
+So Kemar can object. Each line is something on today's site that the new page does not have.
+
+| Gone | What a visitor does instead |
+|---|---|
+| The "Send a message" form | Calls, uses WhatsApp, or emails `bookings@accessbim.com`. A question with no ride attached can no longer be left on the site itself. |
+| The nine service cards and their descriptions | One line: "We go anywhere on the island: the doctor, physio, shopping, church, the airport." The Service type list in the form still names each service. |
+| Cruise terminal pickup, care home visits and family outings, as named things on the page | They are in the Service type list only, inside the fold. |
+| Medication pickup as a bookable service | One line under "How do I reach you?", arranged on WhatsApp. |
+| The About section: its two paragraphs, "Standing weekly rides" and "We wait at appointments" | "Bajan-owned, Barbadian-run" stays in the footer. Waiting is in the pay fold. Weekly rides are not mentioned; a customer can ask, or write it under "Anything else?". |
+| The trust strip ("On time, every ride" and five more) | Nothing. Two of them are in the lead and the "Yes, if" list. |
+| The header menu and the footer links | Nothing to reach: the page is short enough to scroll. |
+| A header that stays on screen while scrolling | On a phone, the Call, WhatsApp and Book bar stays at the bottom. On a computer nothing stays; the number is at the top and again near the foot. |
+| The "Book a ride" button in the hero | The form starts right under the hero. The phone bar has Book. |
+| The tagline "Reliable. Accessible. Caring." as text | It remains only if it is in the logo. |
+| The big map, shown before any place is chosen (on a computer) | A small island outline with "Pick on the map". The same map opens when it is pressed or a place is chosen. |
+| "Clear map pins" | Type over a place, or drag its pin. |
+| Sending a request with no places | Both places are needed (open question 6). |
+| Email, service type, people, mobility needs and notes on show | One press on "Add more details". |
+| A phone number link beside the send button ("Prefer to talk? Call") | The number is in the hero, in the phone bar, and under "How do I reach you?". |
+| The address line "Bridgetown, Barbados" | "Access Barbados, Bridgetown." in the footer. |
+| The longer, gentler error messages, and a reason under each unticked confirmation | One short line each, and one kind line for the group. |
+| "All rights reserved" | The © line only. |
+
+Nothing a customer needs in order to book is lost: every field today's form sends is still sent.
