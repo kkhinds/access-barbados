@@ -3,7 +3,7 @@
 // One piece of state for the ride: the two places, the fare and the ticket. The trip
 // card and the fare board set the places, and the form sends them.
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { FARE_BASE, FARE_RATE, boardKm, fareBbd, fareLine, inBarbados, toKm } from "@/lib/fare";
+import { fareLine, inBarbados, priceRide, tripTotal } from "@/lib/fare";
 import { reverseGeocode, routeBetween } from "@/lib/locationiq";
 import type { LocationValue } from "./LocationAutocomplete";
 import type { Which } from "./FareMap";
@@ -15,9 +15,8 @@ export const LOCATIONIQ_TOKEN = process.env.NEXT_PUBLIC_LOCATIONIQ_TOKEN ?? "";
 type Quote =
   | null
   | { state: "working" }
-  | { state: "failed" }
-  | { state: "same" }
-  | { state: "ok"; fare: number; line: [number, number][] | null };
+  // line: the road, for the map. Null until the route is in, and when it can't be had.
+  | (ReturnType<typeof priceRide> & { line: [number, number][] | null });
 
 const EMPTY: LocationValue = { name: "", lat: null, lng: null };
 
@@ -40,10 +39,11 @@ type RideQuote = {
   wantMap: () => void;
   typePoint: (which: Which, v: LocationValue) => void;
   mapPick: (which: Which, lat: number, lng: number) => void;
-  clearPins: () => void;
   /** The ride just sent, shown in the form's place until the next one starts. */
   ticket: Ride | null;
-  setTicket: (t: Ride | null) => void;
+  setTicket: (t: Ride) => void;
+  /** Clears the ticket, the places and the trip type. */
+  newRide: () => void;
 };
 
 const Ctx = createContext<RideQuote | null>(null);
@@ -53,7 +53,7 @@ export const useRideQuote = () => useContext(Ctx)!;
 export function RideQuoteProvider({ children }: { children: ReactNode }) {
   const [pickup, setPickup] = useState<LocationValue>(EMPTY);
   const [dropoff, setDropoff] = useState<LocationValue>(EMPTY);
-  const [quote, setQuote] = useState<Quote>(null);
+  const [live, setQuote] = useState<Quote>(null);
   const [noPlace, setNoPlace] = useState(false);
   const [mapWanted, setMapWanted] = useState(false);
   const [isReturn, setIsReturn] = useState(false);
@@ -68,18 +68,13 @@ export function RideQuoteProvider({ children }: { children: ReactNode }) {
       return;
     }
     const ctrl = new AbortController();
-    setQuote({ state: "working" });
-    routeBetween({ lat: pickup.lat, lng: pickup.lng }, { lat: dropoff.lat, lng: dropoff.lng }, ctrl.signal).then(
-      (r) => {
-        if (ctrl.signal.aborted) return;
-        // A fare board row keeps its own km, so the fare is the one the visitor pressed,
-        // and it stands even when the route for the line can't be had.
-        const km = boardKm(pickup, dropoff) ?? (r && toKm(r.metres));
-        if (km === 0) return setQuote({ state: "same" });
-        const fare = km && fareBbd(km, FARE_BASE, FARE_RATE);
-        setQuote(fare ? { state: "ok", fare, line: r?.line ?? null } : { state: "failed" });
-      },
-    );
+    const [a, b] = [{ lat: pickup.lat, lng: pickup.lng }, { lat: dropoff.lat, lng: dropoff.lng }];
+    // A fare board trip has its fare already; the route only adds the line.
+    const now = priceRide(a, b, null);
+    setQuote(now.state === "ok" ? { ...now, line: null } : { state: "working" });
+    routeBetween(a, b, ctrl.signal).then((r) => {
+      if (!ctrl.signal.aborted) setQuote({ ...priceRide(a, b, r?.metres ?? null), line: r?.line ?? null });
+    });
     return () => ctrl.abort();
   }, [pickup.lat, pickup.lng, dropoff.lat, dropoff.lng]);
 
@@ -105,33 +100,29 @@ export function RideQuoteProvider({ children }: { children: ReactNode }) {
     setPoint(which)((p) => (name ? { name, lat, lng } : { ...p }));
   }
 
-  function clearPins() {
-    lookups.current.pickup?.abort();
-    lookups.current.dropoff?.abort();
-    setNoPlace(false);
-    setPickup(EMPTY);
-    setDropoff(EMPTY);
+  function newRide() {
+    typePoint("pickup", EMPTY);
+    typePoint("dropoff", EMPTY);
+    setIsReturn(false);
+    setTicket(null);
   }
 
-  // The one live region for the fare. The slabs are not live, so a fare is read
-  // out once. Typing hints are not announced.
+  // A ride sent before its fare was in was sent with none, and the card must keep saying so.
+  const quote: Quote = ticket && ticket.fare == null && live ? { state: "failed", line: null } : live;
+
+  // The one live region for the fare: it says what the slab shows, once. The slabs
+  // are not live. "Enter both places" is a hint, so it is not announced.
   const announce = noPlace
     ? NO_PLACE
-    : quote?.state === "same"
-      ? SAME
-      : quote?.state === "working"
-        ? WORKING
-        : quote?.state === "failed"
-          ? NO_FARE
-          : quote?.state === "ok"
-            ? `Estimated fare: ${fareLine(quote.fare, isReturn)}.`
-            : "";
+    : quote?.state === "ok"
+      ? `Estimated fare: ${fareLine(quote.fare, isReturn)}.`
+      : noteFor(pickup, dropoff, quote);
 
   return (
     <Ctx
       value={{
         pickup, dropoff, quote, isReturn, setIsReturn, noPlace, mapWanted,
-        wantMap: () => setMapWanted(true), typePoint, mapPick, clearPins, ticket, setTicket,
+        wantMap: () => setMapWanted(true), typePoint, mapPick, ticket, setTicket, newRide,
       }}
     >
       {children}
@@ -142,14 +133,24 @@ export function RideQuoteProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** The map hint, states 1, 2, 3, 7 and 8. */
+/** The slab's line when there is no figure, or null while a place is missing. */
+function noteFor(pickup: LocationValue, dropoff: LocationValue, quote: Quote) {
+  if (quote?.state === "same") return SAME;
+  if (quote?.state === "working") return WORKING;
+  if (!pickup.name.trim() || !dropoff.name.trim()) return null;
+  // Both pins are in and the lookup starts right after this render.
+  if (LOCATIONIQ_TOKEN && !quote && pickup.lat != null && dropoff.lat != null) return WORKING;
+  return NO_FARE;
+}
+
+/** The map hint. Nothing to say until there is a pin: the slab asks for both places. */
 export function hintFor({ pickup, dropoff, quote, noPlace }: RideQuote) {
   if (noPlace) return NO_PLACE;
   if (quote?.state === "same") return SAME;
   if (pickup.lat != null && dropoff.lat != null) return "Drag a pin to change it.";
   if (pickup.lat != null) return "Now tap your drop-off.";
   if (dropoff.lat != null) return "Now tap your pickup.";
-  return "Type your pickup and drop-off, or pick them on the map.";
+  return "";
 }
 
 /** The gold slab's figure, on the trip card and the ticket. */
@@ -158,7 +159,7 @@ export function Fare({ fare, isReturn }: { fare: number; isReturn: boolean }) {
     <>
       <p className="fare-label">Estimated fare</p>
       <p className="fare-figure">
-        ${isReturn ? fare * 2 : fare} <small>BBD</small>
+        ${tripTotal(fare, isReturn)} <small>BBD</small>
       </p>
       <p>{isReturn ? "There and back" : "One way"}</p>
     </>
@@ -173,13 +174,7 @@ export function FareSlab({ pickup, dropoff, quote, isReturn }: RideQuote) {
         <Fare fare={quote.fare} isReturn={isReturn} />
       ) : (
         <p className="fare-label">
-          {quote?.state === "working"
-            ? WORKING
-            : quote?.state === "same"
-              ? SAME
-              : pickup.name.trim() && dropoff.name.trim()
-                ? NO_FARE
-                : "Enter both places to see your fare."}
+          {noteFor(pickup, dropoff, quote) ?? "Enter both places to see your fare."}
         </p>
       )}
     </div>

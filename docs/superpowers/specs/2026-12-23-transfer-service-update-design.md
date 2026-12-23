@@ -112,7 +112,7 @@ Top to bottom: skip link, "Coming soon" bar, navy band (logo and name, hours, he
 |---|---|
 | `app/page.tsx` | The new order. `RideQuoteProvider` still wraps `<main>`, so the board and the booking section share one ride. |
 | `components/Hero.tsx` | Rewritten: the "Coming soon" bar, the logo row, the hero and the "Yes, if" list. No script. The eyebrow, the "Book a ride" button and the six-place trust strip go. |
-| `components/FareQuote.tsx` | Becomes the trip card: Pickup, Drop-off, the trip control, the fare slab, the map box, the pay line (section 4). |
+| `components/FareQuote.tsx` | Becomes the trip card: Pickup, Drop-off, the trip control, the fare slab, the map box (section 4). It is `inert` from the send until "Book another ride" or a board row starts a new one (6.6). |
 | `components/BookingForm.tsx` | The section heading, the form beside the trip card, the ticket (section 6). |
 | `components/RideQuote.tsx` | Sections 4.1 and 4.4. `TripChoice` is restyled as the mock-up's ticked control and keeps `name="trip"`. |
 | `components/LocationAutocomplete.tsx` | Restyled. Gains one optional `error` prop (6.4). Behaviour unchanged. |
@@ -135,7 +135,7 @@ Top to bottom: skip link, "Coming soon" bar, navy band (logo and name, hours, he
 - Anchors `#top`, `#services`, `#about`, `#contact` and `#quote`. The only anchors left are `#main` and `#book`.
 - The "Send a message" form and its fields `c-name`, `c-phone`, `c-email`, `c-message`.
 - The nine service cards and their icons, the four About points, the trust strip, the footer's link columns and its "All rights reserved" row.
-- `IslandOutline`'s hand-drawn path (4.3 replaces it), the "Clear map pins" button, and the second fare box inside the form (`lg:hidden`). `clearPins` itself stays: a successful send calls it.
+- `IslandOutline`'s hand-drawn path (4.3 replaces it), the "Clear map pins" button, and the second fare box inside the form (`lg:hidden`). `clearPins` becomes `newRide`, which also clears the ticket and the trip type.
 - The duplicate Pickup and Drop-off fields the form showed when there was no map token (6.7).
 - In `app/layout.tsx`: the three Montserrat `<link>` tags and `keywords`.
 - In `globals.css`: every `@utility`, colour, shadow and radius token that nothing uses once the components above are rewritten. Likely: `eyebrow`, `h-display`, `card`, `section`, `shadow-soft`, `shadow-card`, `radius-xl2`, and most of the `mist`, `brand`, `sky` and `whatsapp` steps.
@@ -204,13 +204,13 @@ The rows, in the file's order, which is the order shown (nearest first): St. Mic
 
 **Phone.** Under 640px the first four rows show, with a "Show all 11 parishes" button that becomes "Show fewer parishes" (`aria-expanded`, `aria-controls`). The seven other rows are hidden with a CSS class, not left out of the HTML. A `<noscript>` style rule shows them all and hides the button, so nothing is unreachable without JavaScript.
 
-**Pressing a row** calls `typePoint` twice: pickup becomes the row's landmark, drop-off becomes the hospital, both with their coordinates from the file. So the real pins are set, the map loads (4.3), and the live calculator quotes that trip. The page then scrolls to the booking section and puts focus in Full name. The scroll is smooth, or instant under reduced motion. One way or Return is left as the visitor had it.
+**Pressing a row** calls `typePoint` twice: pickup becomes the row's landmark, drop-off becomes the hospital, both with their coordinates from the file. So the real pins are set, the map loads (4.3), and the live calculator quotes that trip. The page then scrolls to the booking section and puts focus on its heading (`#book-heading`, `tabindex="-1"`), so the filled trip and its fare are in view and no keyboard pops up. When a ticket is showing, the row starts a new ride. The scroll is smooth, or instant under reduced motion. One way or Return is left as the visitor had it.
 
 **The board and the live quote must not disagree.** The live calculator measures the road again, and a route can come back a tenth of a km different from the day the row was measured. That can move the fare by a dollar, and a visitor who pressed "$80" would see "$81". To avoid it:
 
 - `boardKm(pickup, dropoff)` in `lib/fare.ts` returns a row's km when the pickup's `lat` and `lng` equal that row's and the drop-off's equal the hospital's, exactly. Otherwise null.
-- `RideQuote` prices with `boardKm(…) ?? toKm(route.metres)`. So a trip that came from a row is priced from the row's own km and always shows the board's figure.
-- The route call still runs, for the line on the map. If it fails, the fare still shows from the row's km, and the map fits the two pins as it does today when a route fails.
+- `priceRide(pickup, dropoff, metres)` in `lib/fare.ts` prices with `boardKm(…) ?? toKm(metres)`. So a trip that came from a row is priced from the row's own km and always shows the board's figure.
+- The fare of a board trip shows at once. The route call still runs, but only for the line on the map: a slow or failed route never takes the fare from the slab, the ticket or the share text. Until the line is in, or when it never comes, the map fits the two pins.
 - Once the visitor drags a pin or types a new address, the coordinates no longer match and the quote is the live one.
 
 **The server still prices the booking itself** (section 8 and the 2026-11-17 spec), from its own route. Its figure can differ from the board's by a dollar for the same reason. That is true of every quote today and is why the label is "Estimated fare"; staff confirm the fare when they call. Real-app check 6 compares all eleven rows with a fresh live route. If any row is more than $2 out, the builder measures the file again.
@@ -229,7 +229,7 @@ The fare card shows **the real Leaflet map from today's site**, not the mock-up'
 
 ### 4.4 The fare slab
 
-The gold slab always shows one of these. It is not a live region: `RideQuoteProvider` keeps the page's single `aria-live` region and its present wording, so a fare is read out once. The mock-up's `aria-live` on the slab is not copied.
+The gold slab always shows one of these. It is not a live region: `RideQuoteProvider` keeps the page's single `aria-live` region, which says the slab's line for every state but the first, so a fare is read out once. The mock-up's `aria-live` on the slab is not copied.
 
 | State | The slab shows |
 |---|---|
@@ -239,7 +239,7 @@ The gold slab always shows one of these. It is not a live region: `RideQuoteProv
 | Both typed, but one has no pin, or the route failed, or there is no map token | **We'll confirm this fare when we call.** This replaces today's longer "We couldn't work out a fare just now…" line, in the slab and in the live region. |
 | Same place | Today's line: **Pickup and drop-off are the same place. Move one pin to get a fare.** |
 
-Under the slab, always: **We confirm your fare, then you pay first by CIBC transfer. No cash.**
+The pay line is not on the trip card. It is in the ticket (6.6), the fourth confirmation and "How do I pay?".
 
 "Estimated fare" stays as the label: waiting time can add to it, and a typed address with no pin has no fare yet. `fareLine` still writes the fare for the live region, the ticket, the share text, the email fallback and the board's row names.
 
@@ -288,7 +288,7 @@ Everything the live form does today is kept: address search with pins, the honey
 
 ### 6.2 The confirmations
 
-A `<fieldset>` under the date and time, as in the mock-up. Legend: **Please confirm** with the note **(all four are needed)**. Four native checkboxes drawn as the mock-up's ruled rows, each at least 48px high. Nothing is pre-ticked. A successful send clears them.
+A `<fieldset>` under the date and time, as in the mock-up. Legend: **Please confirm** with the note **(all four are needed)**. Four native checkboxes drawn as the mock-up's ruled rows, each at least 48px high. Nothing is pre-ticked. The next ride starts with them clear.
 
 | Name | Label |
 |---|---|
@@ -305,29 +305,32 @@ The POST body keeps every key it has today, spelled as today: `company`, `name`,
 
 - A field inside the closed fold is still in the page and is still sent.
 - **The honeypot** stays: the hidden `company` field. When it is filled, nothing is sent and the visitor sees the ticket, as today they see the thank-you.
-- **Turnstile** stays, drawn only when there is a site key, between the fold and the button. Its token is cleared after a send.
+- **Turnstile** stays, drawn only when there is a site key, between the fold and the button. Its token is cleared after a send. After a refused or failed send the token is cleared and the widget is drawn afresh, because a token works once. An error found in the browser leaves it alone.
 - **The email fallback** stays for a build with no booking endpoint: the same lines as today, plus `Confirmed: can transfer, aid folds, caregiver rides, pays first by CIBC`. The same checks run before either path.
+- **JavaScript off:** the form is `method="post"`, so a stray Enter never puts personal details in the address bar. A `<noscript>` line gives the phone and WhatsApp links, and hides the button.
 
 ### 6.4 Errors
 
-On "Request my ride" every check runs at once. Nothing is sent while any fails. Each message sits **under its own field** in the error colour, with an "Error:" prefix for screen readers. The field gets `aria-invalid="true"`, and the message's id joins its `aria-describedby` beside the hint. A message clears when its field changes.
+On "Request my ride" every check runs at once. Nothing is sent while any fails. Each message sits **under its own field** in the error colour, with an "Error:" prefix for screen readers. The field gets `aria-invalid="true"`, and the message's id joins its `aria-describedby` beside the hint. A message clears when its field changes. The return time's message is checked again when the pickup time changes, and goes when the visitor leaves Return. Text fields have the server's length limits as `maxlength`, so nothing the form makes gets the server's "Invalid input".
 
 | Check | Message under the field |
 |---|---|
 | Pickup is blank | **Enter where we collect you.** |
 | Drop-off is blank | **Enter where you are going.** |
 | Full name is blank | **Enter your full name.** |
-| Phone is blank | **Enter a number we can call.** |
+| Phone is under 4 characters | **Enter a number we can call.** |
 | Pickup date is a Saturday | **We're closed on Saturdays. Choose another day.** |
 | Pickup time outside 07:00 to 19:00 | **Choose a time from 7am to 7pm.** |
 | Return time outside 07:00 to 19:00 | **Choose a time from 7am to 7pm.** |
 | Return time not after the pickup time | **Choose a time after your pickup time.** Today this shows in the box at the bottom, as "Your return pickup time needs to be after your pickup time." |
 | People is 1 | **A caregiver rides too. Enter 2 or more.** |
+| People is anything else but a whole number from 2 to 20 | **Enter a number from 2 to 20.** |
+| Email is not a whole address | **Enter an email like name@example.com, or leave it blank.** The pattern is the server's own. |
 | A confirmation is not ticked | **Tick this to book.** under each unticked box |
 
 - When any confirmation is unticked, one line shows under the group: **If one of these isn't possible, we're sorry, we can't take this trip. Not sure? Message us on WhatsApp.** "Message us on WhatsApp" is the WhatsApp link. An unticked box is how a customer says "no"; this line is the kind answer and the way on.
 - **The summary** sits above the button with `role="alert"`: **One thing to fix. It is marked above.** or **3 things to fix. They are marked above.**
-- **Focus** moves to the first field with an error, which scrolls it into view. If that field is in the closed fold, the fold opens first.
+- **Focus** moves to the first field with an error, which scrolls it into view. It moves after the messages are on the page, so the field already points at its own. If any field in the closed fold has an error, the fold opens, even when it is not the first.
 - **Then Turnstile.** When there is a site key and no token, the summary reads **Complete the check above, then press Request my ride again.** This runs after the field checks, as today, so a token is never spent on a form with errors.
 - **A server refusal** (section 8), or a failed send, shows its text in the same summary box. Today's fallback lines are kept: "Your request didn't go through. Please try again or call us." and "Something went wrong. Please call us."
 - The button reads **Sending…** and is disabled only while a send is in flight, as today.
@@ -338,21 +341,21 @@ A native `<details>`, closed by default, holding People riding, Service type, Mo
 
 ### 6.6 The ticket: after a send
 
-The mock-up's short "Ride requested" message is replaced by a ticket. It takes the form's place; the trip card beside it empties, as today. Built in the page's own parts: the 2px edge and 6px corners of the trip card, a navy head, a dashed rule under the head, the gold fare slab, and ruled rows.
+The mock-up's short "Ride requested" message is replaced by a ticket. It takes the form's place. The trip card beside it keeps the places, trip, fare and map as sent, and is `inert`. Built in the page's own parts: the 2px edge and 6px corners of the trip card, a navy head, a dashed rule under the head, the gold fare slab, and ruled rows.
 
 1. **Head:** "Access Barbados" and the heading (h3) **Ride requested**.
 2. **Fare slab,** as in the trip card: **Estimated fare**, the figure, **One way** or **There and back**. With no quote it reads **We'll confirm this fare when we call.**
 3. **Rows,** a `<dl>`: **From**, **To**, **Date**, **Time**, **Trip**.
    - Date reads like "Tue, 17 Nov", worked out from the `YYYY-MM-DD` text in UTC so no time zone shifts it. Blank reads **To be agreed**.
    - Time reads like "9:00 am". Blank reads **To be agreed**.
-   - Trip is **One way**, or **Return**, or **Return, pickup 3:30 pm** when a return time was given.
+   - Trip is **One way**, or **Return**, or **Return, back at 3:30 pm** when a return time was given.
 4. **No cash,** set as a short label beside the pay line: **We confirm your fare, then you pay first by CIBC transfer.**
 5. **We'll call or WhatsApp to confirm. Need the ride today? Call us.** "Call us" is the phone link.
 6. Two buttons: **Send to family on WhatsApp** (gold) and **Book another ride** (plain).
 
-- The ticket's values are copied before the form is reset: places, date, times, trip and fare. Today's `Sent` state grows to hold them.
+- The ticket's values are copied when the form is sent: places, date, times, trip and fare. Today's `Sent` state grows to hold them.
 - Focus moves to the "Ride requested" heading. That reads it out, so the ticket has no live region of its own.
-- **Book another ride** brings the empty form back and puts focus in Pickup.
+- **Book another ride** clears the trip card, brings the empty form back and puts focus in Pickup.
 - **Send to family on WhatsApp** is a link to `https://wa.me/?text=` followed by the encoded text below, opened in a new tab with `rel="noopener"`. It names no recipient: WhatsApp asks the customer who to send it to. Nothing is sent until they choose.
 
 ```
@@ -360,7 +363,7 @@ Access Barbados ride requested
 From: Four Roads, St. John
 To: Queen Elizabeth Hospital
 Tue, 17 Nov, 9:00 am
-Return pickup: 3:30 pm
+Return, back at 3:30 pm
 Estimated fare: $238 BBD return
 Pay first by CIBC transfer, no cash.
 Access Barbados +1 (246) 241-4607
@@ -381,7 +384,7 @@ Access Barbados +1 (246) 241-4607
 
 | File | Change |
 |---|---|
-| `lib/booking-rules.ts` (new), `lib/booking-rules.test.ts` (new) | `hoursErrors(date, time, returnTime)`, which returns a message for each of `pickupDate`, `pickupTime` and `returnTime` that fails (the Saturday rule, the hours, and the return-after-pickup order), and `shareText`. Pure, no React. |
+| `lib/booking-rules.ts` (new), `lib/booking-rules.test.ts` (new) | `hoursErrors(date, time, returnTime)`, which returns a message for each of `pickupDate`, `pickupTime` and `returnTime` that fails (the Saturday rule, the hours, and the return-after-pickup order), `CONFIRMS`, `bookingBody` (what is posted), `bookingErrors` (every check in 6.4) and `shareText`. Pure, no React. |
 | `lib/fare-board.json` (new) | Section 4.2. |
 | `lib/fare.ts`, `lib/fare.json`, `lib/fare.test.ts`, `scripts/sync-from-admin.mjs` and its test | Sections 4.1 and 4.2. |
 | `lib/contact.ts`, `lib/contact.json` | Hours text; `addressLine` leaves the type and the fallback. |
@@ -559,7 +562,7 @@ Against the real admin and a temporary copy of Kemar's data, then the live pair 
 3. `/api/public/sync` returns `fare.baseBbd` 40 and `fare.perKmBbd` 4.5 and no `perMileBbd`. Blank the base in the database copy: `baseBbd` is null and the site's strict sync fails.
 4. Site: QEH to Oistins. Note the fare. Send the booking. The admin and the email show the same fare, in km. An old booking still shows its old price, now beside km.
 5. Return: the fare doubles on the site and in the admin.
-6. **The board.** Press each of the eleven rows in turn. Pickup and Drop-off fill, the map shows both pins and the route, focus is in Full name, and the slab shows exactly the row's one-way figure; choose Return and it shows the row's return figure. Then, for each row, type the same two places by hand and choose them from the suggestions: the live fare is within $2 of the row. Drag a pin after pressing a row: the fare changes to a live one.
+6. **The board.** Press each of the eleven rows in turn. Pickup and Drop-off fill, the map shows both pins and the route, focus is on "Where are you going?", and the slab shows exactly the row's one-way figure; choose Return and it shows the row's return figure. Then, for each row, type the same two places by hand and choose them from the suggestions: the live fare is within $2 of the row. Drag a pin after pressing a row: the fare changes to a live one.
 7. **JavaScript off.** All eleven rows and their fares are readable on a phone-width screen, with no "Show all" button. The phone number, the hours, the "Yes, if" list and the pay line are readable.
 8. Send with nothing filled in: a message under Pickup, Drop-off, Full name, Phone and each of the four boxes, the group line, the summary "8 things to fix. They are marked above.", focus in Pickup, nothing sent (network panel). Fix them one at a time: each message clears.
 9. Pick a Saturday: the message shows under the date. Pick 6:30am, then 7:30pm: the message shows under the time. For a return, pick a return time before the pickup time, then 7:30pm: each message shows under the return time.

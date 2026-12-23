@@ -2,26 +2,26 @@
 
 import { useState } from "react";
 import { flushSync } from "react-dom";
-import { FARE_BASE, FARE_RATE, fareBbd } from "@/lib/fare";
+import { boardRows, tripTotal } from "@/lib/fare";
 import board from "@/lib/fare-board.json";
 import { useRideQuote } from "./RideQuote";
 
-type Row = (typeof board.rows)[number];
+type Row = (typeof boardRows)[number];
 
 /** The fare from each parish to the QEH. Pressing a row starts that booking. */
 export default function FareBoard() {
-  const { typePoint, setTicket } = useRideQuote();
+  const { typePoint, ticket, newRide } = useRideQuote();
   const [all, setAll] = useState(false);
 
   function book(r: Row) {
-    // The form must be back on the page, in place of any ticket, before it can take focus.
     flushSync(() => {
-      setTicket(null);
+      if (ticket) newRide();
       typePoint("pickup", { name: r.landmark, lat: r.lat, lng: r.lng });
       typePoint("dropoff", board.to);
     });
+    // The heading, not a field: the filled trip and its fare stay in view, and no keyboard opens.
     document.getElementById("book")?.scrollIntoView();
-    document.getElementById("name")?.focus({ preventScroll: true });
+    document.getElementById("book-heading")?.focus({ preventScroll: true });
   }
 
   const head = (
@@ -33,34 +33,32 @@ export default function FareBoard() {
   );
 
   return (
-    <section className="fares on-navy">
+    <section id="fares" className="fares on-navy">
       <div className="wrap">
-        <h2>What will it cost?</h2>
+        <h2>Fares to the QEH</h2>
         <p>
-          By road to the Queen Elizabeth Hospital, in BBD. Press your parish to start a booking. Your
-          exact fare depends on your address.
+          In BBD. Press your parish to start a booking. Your exact fare depends on your address.
         </p>
         <div className="board-cols">
           {head}
           {head}
           <div id="board" className={all ? "board all" : "board"}>
-            {board.rows.map((r) => {
-              const fare = fareBbd(r.km, FARE_BASE, FARE_RATE)!;
+            {boardRows.map((r) => {
               const from = r.landmark.split(",")[0];
               return (
                 <button
                   key={r.parish}
                   type="button"
                   className="board-row"
-                  aria-label={`${r.parish}, from ${from}: $${fare} one way, $${fare * 2} return. Use this trip.`}
+                  aria-label={`${r.parish}, from ${from}: $${r.fare} one way, $${tripTotal(r.fare, true)} return. Use this trip.`}
                   onClick={() => book(r)}
                 >
                   <span className="parish">
                     {r.parish}
                     <small>from {from}</small>
                   </span>
-                  <span className="amount">${fare}</span>
-                  <span className="amount">${fare * 2}</span>
+                  <span className="amount">${r.fare}</span>
+                  <span className="amount">${tripTotal(r.fare, true)}</span>
                 </button>
               );
             })}
@@ -73,7 +71,7 @@ export default function FareBoard() {
           aria-controls="board"
           onClick={() => setAll(!all)}
         >
-          {all ? "Show fewer parishes" : `Show all ${board.rows.length} parishes`}
+          {all ? "Show fewer parishes" : `Show all ${boardRows.length} parishes`}
         </button>
         {/* Without JavaScript every row shows. */}
         <noscript

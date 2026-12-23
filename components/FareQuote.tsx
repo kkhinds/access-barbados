@@ -7,7 +7,14 @@ import LocationAutocomplete from "./LocationAutocomplete";
 import type { FareMapProps } from "./FareMap";
 import { FareSlab, LOCATIONIQ_TOKEN, TripChoice, hintFor, useRideQuote } from "./RideQuote";
 
-export default function FareQuote({ errors }: { errors: { pickupLocation?: string; dropoffLocation?: string } }) {
+export default function FareQuote({
+  errors,
+  locked,
+}: {
+  errors: { pickupLocation?: string; dropoffLocation?: string };
+  /** The ride is being sent, or has been: show it, but don't let it change. */
+  locked: boolean;
+}) {
   const rq = useRideQuote();
   const { pickup, dropoff, quote, mapWanted, wantMap, typePoint, mapPick } = rq;
   const [FareMap, setFareMap] = useState<ComponentType<FareMapProps> | null>(null);
@@ -33,7 +40,7 @@ export default function FareQuote({ errors }: { errors: { pickupLocation?: strin
   }, [FareMap]);
 
   return (
-    <div className={showMap ? "trip-card with-map" : "trip-card"}>
+    <div className={showMap ? "trip-card with-map" : "trip-card"} inert={locked}>
       <div className="trip-in">
         <div className="stop-a">
           <LocationAutocomplete
@@ -101,8 +108,6 @@ export default function FareQuote({ errors }: { errors: { pickupLocation?: strin
           <IslandOutline />
         </div>
       )}
-
-      <p className="pay-line">We confirm your fare, then you pay first by CIBC transfer. No cash.</p>
     </div>
   );
 }
