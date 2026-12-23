@@ -1,58 +1,39 @@
 import type { Metadata, Viewport } from "next";
+import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 
+// Downloaded at build and served from our own domain.
+const barlow = Barlow({ weight: ["400", "500", "600"], subsets: ["latin"], display: "swap", variable: "--font-barlow" });
+const barlowCondensed = Barlow_Condensed({
+  weight: ["600", "700"],
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-barlow-condensed",
+});
+
 export const metadata: Metadata = {
-  title: "Access Barbados | Reliable Wheelchair-Accessible Rides",
+  title: "Access Barbados | Wheelchair Transfer Rides in Barbados",
   description:
-    "Accessible transport across Barbados. Rides to the doctor, physio, the pharmacy, the supermarket, and beyond. For residents who need a little extra care getting around.",
-  keywords: [
-    "wheelchair accessible taxi Barbados",
-    "disability transport Barbados",
-    "accessible rides Barbados",
-    "wheelchair transport Bridgetown",
-    "medical appointment transport Barbados",
-    "physio rides Barbados",
-    "pharmacy delivery Barbados",
-    "QEH accessible taxi",
-  ],
+    "Door-to-door rides across Barbados for elderly people and people with mobility challenges who can move from a wheelchair to a car seat with a caregiver's help. Doctor, QEH, physio, shopping, church, airport.",
   openGraph: {
-    title: "Access Barbados | Reliable Accessible Rides",
+    title: "Access Barbados | Wheelchair Transfer Rides",
     description:
-      "Reliable wheelchair-accessible rides across Barbados. Doctor visits, physio, pharmacy, supermarket. Call us, we'll be there.",
+      "Door-to-door rides across Barbados for people who can move from a wheelchair to a car seat with a caregiver's help. Call us, we'll be there.",
     type: "website",
     locale: "en_BB",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0b1d3a" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1d3a" },
-  ],
+  themeColor: "#0b1d3a",
   width: "device-width",
   initialScale: 1,
   colorScheme: "light dark",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={`${barlow.variable} ${barlowCondensed.variable}`}>
       <body>
         <a href="#main" className="skip-link">
           Skip to main content

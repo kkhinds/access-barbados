@@ -32,12 +32,14 @@ export default function LocationAutocomplete({
   placeholder,
   value,
   onChange,
+  error,
 }: {
   id: string;
-  label: React.ReactNode;
+  label: string;
   placeholder?: string;
   value: LocationValue;
   onChange: (v: LocationValue) => void;
+  error?: string;
 }) {
   const token = process.env.NEXT_PUBLIC_LOCATIONIQ_TOKEN ?? "";
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -109,10 +111,8 @@ export default function LocationAutocomplete({
   }
 
   return (
-    <div ref={containerRef} className="relative">
-      <label htmlFor={id} className="field-label">
-        {label}
-      </label>
+    <div ref={containerRef} className="field">
+      <label htmlFor={id}>{label}</label>
       <input
         id={id}
         value={value.name}
@@ -120,8 +120,9 @@ export default function LocationAutocomplete({
         onFocus={() => value.name.length >= 2 && suggestions.length > 0 && setOpen(true)}
         onKeyDown={onKeyDown}
         autoComplete="off"
-        className="field-input"
         placeholder={placeholder}
+        aria-invalid={!!error}
+        aria-describedby={error && `${id}-err`}
         role="combobox"
         aria-expanded={open}
         aria-controls={`${id}-listbox`}
@@ -133,7 +134,7 @@ export default function LocationAutocomplete({
         <ul
           id={`${id}-listbox`}
           role="listbox"
-          className="absolute z-20 mt-1 w-full max-h-72 overflow-auto rounded-xl border-2 border-navy-600/40 bg-white shadow-soft dark:bg-navy-800 dark:border-navy-700"
+          className="suggestions"
         >
           {suggestions.map((s, i) => (
             <li
@@ -146,22 +147,25 @@ export default function LocationAutocomplete({
                 pick(s);
               }}
               onMouseEnter={() => setHi(i)}
-              className={`px-4 py-3 cursor-pointer text-base ${
-                i === hi
-                  ? "bg-brand-100 text-navy-900 dark:bg-brand-900/40 dark:text-mist-100"
-                  : "text-navy-900 dark:text-mist-100"
-              }`}
             >
-              <div className="font-semibold">{s.display_place ?? s.display_name}</div>
-              {s.display_address && (
-                <div className="text-sm text-navy-700 dark:text-mist-100/85">
-                  {s.display_address}
-                </div>
-              )}
+              <strong>{s.display_place ?? s.display_name}</strong>
+              {s.display_address && <span className="hint">{s.display_address}</span>}
             </li>
           ))}
         </ul>
       )}
+      <FieldError id={id} error={error} />
     </div>
+  );
+}
+
+/** The message under a field. The field points at it with aria-describedby. */
+export function FieldError({ id, error }: { id: string; error?: string }) {
+  if (!error) return null;
+  return (
+    <p className="err" id={`${id}-err`}>
+      <span className="sr-only">Error: </span>
+      {error}
+    </p>
   );
 }

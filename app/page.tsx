@@ -1,9 +1,7 @@
-import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import Services from "@/components/Services";
-import About from "@/components/About";
 import BookingForm from "@/components/BookingForm";
-import Contact from "@/components/Contact";
+import FareBoard from "@/components/FareBoard";
+import Info from "@/components/Info";
 import Footer from "@/components/Footer";
 import MobileActionBar from "@/components/MobileActionBar";
 import { RideQuoteProvider } from "@/components/RideQuote";
@@ -11,14 +9,12 @@ import { RideQuoteProvider } from "@/components/RideQuote";
 export default function Page() {
   return (
     <>
-      <Header />
+      <Hero />
       <RideQuoteProvider>
         <main id="main">
-          <Hero />
           <BookingForm />
-          <Services />
-          <About />
-          <Contact />
+          <FareBoard />
+          <Info />
         </main>
       </RideQuoteProvider>
       <Footer />

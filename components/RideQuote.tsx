@@ -1,16 +1,16 @@
 "use client";
 
-// One piece of state for the ride: the two places and the fare. The booking
-// section's quote card and its form are two views of it: the card sets the places
-// (the form does, with no map token), and the form sends them with the fare.
+// One piece of state for the ride: the two places, the fare and the ticket. The trip
+// card and the fare board set the places, and the form sends them.
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { FARE_BASE, FARE_RATE, boardKm, fareBbd, fareLine, inBarbados, toKm } from "@/lib/fare";
 import { reverseGeocode, routeBetween } from "@/lib/locationiq";
 import type { LocationValue } from "./LocationAutocomplete";
 import type { Which } from "./FareMap";
+import type { Ride } from "@/lib/booking-rules";
 
 // Without a LocationIQ token there is no map and no fare.
-const LOCATIONIQ_TOKEN = process.env.NEXT_PUBLIC_LOCATIONIQ_TOKEN ?? "";
+export const LOCATIONIQ_TOKEN = process.env.NEXT_PUBLIC_LOCATIONIQ_TOKEN ?? "";
 
 type Quote =
   | null
@@ -21,7 +21,8 @@ type Quote =
 
 const EMPTY: LocationValue = { name: "", lat: null, lng: null };
 
-const FAILED = "We couldn't work out a fare just now. Send your request and we'll confirm your fare when we call.";
+export const NO_FARE = "We'll confirm this fare when we call.";
+const WORKING = "Working out your fare…";
 const NO_PLACE = "We couldn't find a place there. Try a spot on a road or a building.";
 const SAME = "Pickup and drop-off are the same place. Move one pin to get a fare.";
 
@@ -40,6 +41,9 @@ type RideQuote = {
   typePoint: (which: Which, v: LocationValue) => void;
   mapPick: (which: Which, lat: number, lng: number) => void;
   clearPins: () => void;
+  /** The ride just sent, shown in the form's place until the next one starts. */
+  ticket: Ride | null;
+  setTicket: (t: Ride | null) => void;
 };
 
 const Ctx = createContext<RideQuote | null>(null);
@@ -53,6 +57,7 @@ export function RideQuoteProvider({ children }: { children: ReactNode }) {
   const [noPlace, setNoPlace] = useState(false);
   const [mapWanted, setMapWanted] = useState(false);
   const [isReturn, setIsReturn] = useState(false);
+  const [ticket, setTicket] = useState<Ride | null>(null);
   const lookups = useRef<Partial<Record<Which, AbortController>>>({});
 
   // Quote whenever both points have coordinates, from the map or the fields.
@@ -108,23 +113,26 @@ export function RideQuoteProvider({ children }: { children: ReactNode }) {
     setDropoff(EMPTY);
   }
 
-  // The one live region on the page. The two fare boxes are not live, so a
-  // fare is read out once. Typing hints are not announced.
+  // The one live region for the fare. The slabs are not live, so a fare is read
+  // out once. Typing hints are not announced.
   const announce = noPlace
     ? NO_PLACE
     : quote?.state === "same"
       ? SAME
       : quote?.state === "working"
-        ? "Working out your fare…"
+        ? WORKING
         : quote?.state === "failed"
-          ? FAILED
+          ? NO_FARE
           : quote?.state === "ok"
             ? `Estimated fare: ${fareLine(quote.fare, isReturn)}.`
             : "";
 
   return (
     <Ctx
-      value={{ pickup, dropoff, quote, isReturn, setIsReturn, noPlace, mapWanted, wantMap: () => setMapWanted(true), typePoint, mapPick, clearPins }}
+      value={{
+        pickup, dropoff, quote, isReturn, setIsReturn, noPlace, mapWanted,
+        wantMap: () => setMapWanted(true), typePoint, mapPick, clearPins, ticket, setTicket,
+      }}
     >
       {children}
       <p className="sr-only" aria-live="polite">
@@ -144,44 +152,50 @@ export function hintFor({ pickup, dropoff, quote, noPlace }: RideQuote) {
   return "Type your pickup and drop-off, or pick them on the map.";
 }
 
-/** The visible fare text, shared by the quote card and the form. Not a live region. */
-export function FareSummary({ quote, isReturn }: { quote: Quote; isReturn: boolean }) {
-  if (quote?.state === "working") return <p>Working out your fare…</p>;
-  if (quote?.state === "failed") return <p>{FAILED}</p>;
-  if (quote?.state !== "ok") return null;
+/** The gold slab's figure, on the trip card and the ticket. */
+export function Fare({ fare, isReturn }: { fare: number; isReturn: boolean }) {
   return (
     <>
-      <p className="text-xl sm:text-2xl font-bold text-navy-900 dark:text-mist-100">
-        Estimated fare: {fareLine(quote.fare, isReturn)}
+      <p className="fare-label">Estimated fare</p>
+      <p className="fare-figure">
+        ${isReturn ? fare * 2 : fare} <small>BBD</small>
       </p>
-      <p className="mt-1">
-        {isReturn && "For the trip there and back. "}We&apos;ll confirm the final fare when we call.
-      </p>
+      <p>{isReturn ? "There and back" : "One way"}</p>
     </>
   );
 }
 
-/** One way or Return: in the quote card, or in the form when there is no map token. */
-export function TripChoice({ className }: { className?: string }) {
+/** The trip card's slab. Not a live region: RideQuoteProvider announces the fare. */
+export function FareSlab({ pickup, dropoff, quote, isReturn }: RideQuote) {
+  return (
+    <div className="fare-slab">
+      {quote?.state === "ok" ? (
+        <Fare fare={quote.fare} isReturn={isReturn} />
+      ) : (
+        <p className="fare-label">
+          {quote?.state === "working"
+            ? WORKING
+            : quote?.state === "same"
+              ? SAME
+              : pickup.name.trim() && dropoff.name.trim()
+                ? NO_FARE
+                : "Enter both places to see your fare."}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function TripChoice() {
   const { isReturn, setIsReturn } = useRideQuote();
   return (
-    <fieldset className={className}>
-      <legend className="field-label">Trip</legend>
-      <div className="grid grid-cols-2 gap-2">
+    <fieldset>
+      <legend>Trip</legend>
+      <div className="segments">
         {[false, true].map((v) => (
-          <label
-            key={String(v)}
-            className="flex items-center gap-3 rounded-xl border-2 border-navy-600/30 bg-white px-3 py-3 min-h-[48px] hover:border-brand-700 has-checked:border-brand-700 has-checked:bg-brand-50 cursor-pointer transition
-              dark:bg-navy-900 dark:border-navy-700 dark:hover:border-brand-400 dark:has-checked:border-brand-400 dark:has-checked:bg-brand-900/30"
-          >
-            <input
-              type="radio"
-              name="trip"
-              checked={isReturn === v}
-              onChange={() => setIsReturn(v)}
-              className="h-5 w-5 accent-brand-600 flex-none dark:accent-brand-400"
-            />
-            <span className="text-sm sm:text-base text-navy-800 dark:text-mist-100">{v ? "Return" : "One way"}</span>
+          <label key={String(v)}>
+            <input type="radio" name="trip" checked={isReturn === v} onChange={() => setIsReturn(v)} />
+            {v ? "Return" : "One way"}
           </label>
         ))}
       </div>

@@ -1,91 +1,132 @@
 "use client";
 
-import { useState } from "react";
-import { CONTACT } from "@/lib/contact";
-import TurnstileWidget from "./TurnstileWidget";
-import LocationAutocomplete from "./LocationAutocomplete";
-import FareQuote from "./FareQuote";
-import { FareSummary, TripChoice, useRideQuote } from "./RideQuote";
+import { useEffect, useRef, useState } from "react";
+import { CONTACT, waMessage } from "@/lib/contact";
+import { CLOSES, OPENS, hoursErrors, niceDate, niceTime, shareText, type Ride } from "@/lib/booking-rules";
 import { fareLine } from "@/lib/fare";
 import servicesData from "@/lib/services.json";
+import TurnstileWidget from "./TurnstileWidget";
+import { FieldError } from "./LocationAutocomplete";
+import FareQuote from "./FareQuote";
+import { Fare, NO_FARE, useRideQuote } from "./RideQuote";
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
-// Without a LocationIQ token there is no quote card and no fare; the form asks for the places itself.
-const LOCATIONIQ_TOKEN = process.env.NEXT_PUBLIC_LOCATIONIQ_TOKEN ?? "";
-
-type Status = "idle" | "submitting" | "success" | "error";
-
-/** What the success screen says about the fare. Keeps the trip type: the choice is reset on success. */
-type Sent = { fare: number; isReturn: boolean } | "unquoted" | null;
 
 // Labels come from lib/services.json, which the CI sync script overwrites from
 // the admin's /api/public/sync endpoint before each build.
-const serviceOptions = (servicesData as Array<{ slug: string; label: string }>).map(
-  (s) => s.label,
-);
+const serviceOptions = (servicesData as Array<{ label: string }>).map((s) => s.label);
+
+const CONFIRMS = [
+  { name: "canTransfer", label: "The rider can get into a car seat with the caregiver's help." },
+  {
+    name: "aidFolds",
+    label: "Any wheelchair, walker or scooter folds and fits in a car trunk.",
+    hint: "Bringing none? Tick this too.",
+  },
+  { name: "caregiverRides", label: "A caregiver rides along for the whole trip." },
+  { name: "payFirst", label: "I'll pay the fare first by CIBC transfer. No cash." },
+] as const;
+
+const MOBILITY = ["Wheelchair user", "Walker", "Cane", "Oxygen tank", "Extra boarding time"];
+
+// Every field that can show an error, by id, in page order: the first one takes the focus.
+const FIELDS = [
+  "pickupLocation",
+  "dropoffLocation",
+  "name",
+  "phone",
+  "pickupDate",
+  "pickupTime",
+  "returnTime",
+  ...CONFIRMS.map((c) => c.name),
+  "passengers",
+] as const;
+type Field = (typeof FIELDS)[number];
+type Errors = Partial<Record<Field, string>>;
+
+const tally = (e: Errors) => FIELDS.filter((f) => e[f]).length;
+const toFix = (n: number) =>
+  n === 1 ? "One thing to fix. It is marked above." : `${n} things to fix. They are marked above.`;
 
 export default function BookingForm() {
-  const [status, setStatus] = useState<Status>("idle");
-  const [errorMsg, setErrorMsg] = useState<string>("");
-  const [turnstileToken, setTurnstileToken] = useState<string>("");
-  const [sent, setSent] = useState<Sent>(null);
-  // Places and fare are shared with the quote card beside the form.
-  const { pickup, dropoff, quote, isReturn, setIsReturn, typePoint, clearPins } = useRideQuote();
+  const [sending, setSending] = useState(false);
+  const [found, setFound] = useState<Errors>({});
+  const [foundCount, setFoundCount] = useState(0);
+  const [problem, setProblem] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const fold = useRef<HTMLDetailsElement>(null);
+  const { pickup, dropoff, quote, isReturn, setIsReturn, clearPins, ticket, setTicket } = useRideQuote();
 
-  function succeed(form: HTMLFormElement) {
-    setSent(
-      !LOCATIONIQ_TOKEN
-        ? null
-        : quote?.state === "ok"
-          ? { fare: quote.fare, isReturn }
-          : pickup.name.trim() && dropoff.name.trim()
-            ? "unquoted"
-            : null,
-    );
-    setStatus("success");
-    form.reset();
-    clearPins();
-    setIsReturn(false);
+  // The places and the trip type are set outside this form (the card, the map, the
+  // fare board), so their messages go by the current values.
+  const errors: Errors = {
+    ...found,
+    pickupLocation: pickup.name.trim() ? undefined : found.pickupLocation,
+    dropoffLocation: dropoff.name.trim() ? undefined : found.dropoffLocation,
+    returnTime: isReturn ? found.returnTime : undefined,
+  };
+  const left = tally(errors);
+
+  function clearError(e: React.FormEvent<HTMLFormElement>) {
+    const { name } = e.target as HTMLInputElement;
+    // A return time can be wrong only because of the pickup time.
+    setFound((f) => ({ ...f, [name]: undefined, ...(name === "pickupTime" && { returnTime: undefined }) }));
   }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setStatus("submitting");
-    setErrorMsg("");
+    setProblem("");
 
     const form = e.currentTarget;
     const formData = new FormData(form);
     const get = (k: string) => (formData.get(k)?.toString() ?? "").trim();
 
-    // Bot honeypot: silently succeed without doing anything.
-    if (get("company")) {
-      setStatus("success");
-      form.reset();
-      return;
-    }
-
     const name = get("name");
     const phone = get("phone");
-    if (!name || !phone) {
-      setStatus("error");
-      setErrorMsg("Please include your name and phone number so we can reach you.");
-      return;
-    }
-
-    // Same rule as the admin's returnTimeError: HH:MM compares correctly as text.
+    const pickupDate = get("pickupDate");
     const pickupTime = get("pickupTime");
     const returnTime = isReturn ? get("returnTime") : "";
-    if (pickupTime && returnTime && returnTime <= pickupTime) {
-      setStatus("error");
-      setErrorMsg("Your return pickup time needs to be after your pickup time.");
+    const passengers = get("passengers");
+
+    function succeed() {
+      setTicket({
+        from: pickup.name.trim(),
+        to: dropoff.name.trim(),
+        date: pickupDate,
+        time: pickupTime,
+        isReturn,
+        returnTime,
+        fare: quote?.state === "ok" ? quote.fare : null,
+      });
+      setFound({});
+      setTurnstileToken("");
+      form.reset();
+      clearPins();
+      setIsReturn(false);
+    }
+
+    // Bot honeypot: silently succeed without doing anything.
+    if (get("company")) return succeed();
+
+    const bad: Errors = hoursErrors(pickupDate, pickupTime, returnTime);
+    if (!pickup.name.trim()) bad.pickupLocation = "Enter where we collect you.";
+    if (!dropoff.name.trim()) bad.dropoffLocation = "Enter where you are going.";
+    if (!name) bad.name = "Enter your full name.";
+    if (!phone) bad.phone = "Enter a number we can call.";
+    for (const c of CONFIRMS) if (!formData.has(c.name)) bad[c.name] = "Tick this to book.";
+    if (passengers && Number(passengers) < 2) bad.passengers = "A caregiver rides too. Enter 2 or more.";
+    setFound(bad);
+    setFoundCount(tally(bad));
+
+    const first = FIELDS.find((f) => bad[f]);
+    if (first) {
+      if (first === "passengers") fold.current!.open = true;
+      document.getElementById(first)?.focus();
       return;
     }
 
     if (TURNSTILE_SITE_KEY && !turnstileToken) {
-      setStatus("error");
-      setErrorMsg(
-        "Please complete the verification check below the form, then try again.",
-      );
+      setProblem("Complete the check above, then press Request my ride again.");
       return;
     }
 
@@ -94,6 +135,7 @@ export default function BookingForm() {
 
     // Preferred path: POST to the admin API when configured (real persistence).
     if (endpoint) {
+      setSending(true);
       try {
         const res = await fetch(endpoint, {
           method: "POST",
@@ -103,7 +145,7 @@ export default function BookingForm() {
             name,
             phone,
             email: get("email"),
-            pickupDate: get("pickupDate"),
+            pickupDate,
             pickupTime,
             isReturn,
             returnTime,
@@ -114,9 +156,14 @@ export default function BookingForm() {
             dropoffLocationLat: dropoff.lat,
             dropoffLocationLng: dropoff.lng,
             serviceType: get("serviceType"),
-            passengers: get("passengers"),
+            passengers,
             mobility,
             notes: get("notes"),
+            // The checks above let nothing through unless all four are ticked.
+            canTransfer: true,
+            aidFolds: true,
+            caregiverRides: true,
+            payFirst: true,
             turnstileToken,
           }),
         });
@@ -125,15 +172,13 @@ export default function BookingForm() {
           const data = (await res.json().catch(() => ({}))) as { error?: string };
           throw new Error(data.error ?? "Your request didn't go through. Please try again or call us.");
         }
-
-        succeed(form);
-        setTurnstileToken("");
-        return;
+        succeed();
       } catch (err) {
-        setStatus("error");
-        setErrorMsg(err instanceof Error ? err.message : "Something went wrong. Please call us.");
-        return;
+        setProblem(err instanceof Error ? err.message : "Something went wrong. Please call us.");
+      } finally {
+        setSending(false);
       }
+      return;
     }
 
     // Fallback path: no backend configured yet — open the visitor's email client.
@@ -141,312 +186,283 @@ export default function BookingForm() {
       `Name: ${name}`,
       `Phone: ${phone}`,
       get("email") && `Email: ${get("email")}`,
-      get("pickupDate") && `Pickup date: ${get("pickupDate")}`,
+      pickupDate && `Pickup date: ${pickupDate}`,
       pickupTime && `Pickup time: ${pickupTime}`,
       isReturn && "Trip: Return",
       returnTime && `Return pickup time: ${returnTime}`,
-      pickup.name && `Pickup: ${pickup.name}`,
-      dropoff.name && `Drop-off: ${dropoff.name}`,
+      `Pickup: ${pickup.name}`,
+      `Drop-off: ${dropoff.name}`,
       quote?.state === "ok" && `Estimated fare: ${fareLine(quote.fare, isReturn)}`,
       get("serviceType") && `Service: ${get("serviceType")}`,
-      get("passengers") && `Passengers: ${get("passengers")}`,
+      passengers && `Passengers: ${passengers}`,
       mobility.length > 0 && `Mobility needs: ${mobility.join(", ")}`,
       get("notes") && `Notes: ${get("notes")}`,
+      "Confirmed: can transfer, aid folds, caregiver rides, pays first by CIBC",
     ].filter(Boolean);
 
     const subject = `Ride request from ${name}`;
     const body = lines.join("\n");
     const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-    succeed(form);
+    succeed();
     window.location.href = mailto;
   }
 
+  // The input's error props. A hint's id, when there is one, comes first.
+  const invalid = (f: Field, hint?: string) => ({
+    "aria-invalid": !!errors[f],
+    "aria-describedby": [hint, errors[f] && `${f}-err`].filter(Boolean).join(" ") || undefined,
+  });
+
   return (
-    <section id="book" className="section bg-linear-to-b from-brand-50/60 to-page
-      dark:from-navy-800 dark:to-navy-900">
-      <div className="container-page">
-        <div className="max-w-3xl mx-auto text-center">
-          <span className="eyebrow">Schedule a ride</span>
-          <h2 className="h-display mt-3 sm:mt-4">Tell us where you need to go.</h2>
-          <p className="mt-4 sm:mt-5 max-w-xl mx-auto text-base sm:text-lg/7 text-navy-700 leading-relaxed dark:text-mist-100">
-            Name and phone is all we need to get started. Share as much else as you like.
-            We&apos;ll call back to confirm pickup time, address, and anything special you need.
-          </p>
-        </div>
+    <section id="book" className="wrap sec">
+      <h2>Where are you going?</h2>
+      <div className="book">
+        <FareQuote errors={errors} />
 
-        {/* From 1024px: card left (two fifths), form right. Below: card first, form under it.
-            No items-start: the left column stretches so the fare box can stick beside the form. */}
-        <div className={LOCATIONIQ_TOKEN ? "mt-10 sm:mt-12 grid gap-6 lg:grid-cols-[2fr_3fr] lg:gap-8" : "mt-10 sm:mt-12 max-w-3xl mx-auto"}>
-          {LOCATIONIQ_TOKEN && <div><FareQuote /></div>}
-          <div className="card shadow-soft">
-            {status === "success" ? (
-              <div className="text-center py-6 sm:py-8" role="status" aria-live="polite">
-                <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-brand-800
-                  dark:bg-brand-900/40 dark:text-brand-300">
-                  <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden>
-                    <path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z" />
-                  </svg>
-                </div>
-                <h3 className="mt-4 text-xl sm:text-2xl font-bold text-navy-900 dark:text-mist-100">We&apos;ve got it.</h3>
-                <p className="mt-3 text-base text-navy-700 max-w-md mx-auto dark:text-mist-100/85">
-                  Thanks. We&apos;ll call you back to confirm the pickup. If you need the ride today,
-                  give us a ring directly so we can sort it on the spot.
-                </p>
-                {sent && (
-                  <p className="mt-3 text-base text-navy-700 max-w-md mx-auto dark:text-mist-100/85">
-                    {sent === "unquoted"
-                      ? "We'll confirm your fare when we call."
-                      : `Estimated fare: ${fareLine(sent.fare, sent.isReturn)}. We'll confirm the final fare when we call.`}
-                  </p>
-                )}
-                <div className="mt-6 grid grid-cols-1 sm:flex sm:flex-wrap sm:justify-center gap-3">
-                  <a href={`tel:${CONTACT.phoneTel}`} className="btn-primary">
-                    Call {CONTACT.phoneDisplay}
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => setStatus("idle")}
-                    className="btn-secondary"
-                  >
-                    Book another ride
-                  </button>
-                </div>
+        {ticket ? (
+          <Ticket ride={ticket} onAgain={() => setTicket(null)} />
+        ) : (
+          <form onSubmit={onSubmit} onChange={clearError} className="fields" noValidate>
+            <div className="cols">
+              <div className="field">
+                <label htmlFor="name">Full name</label>
+                <input id="name" name="name" autoComplete="name" {...invalid("name")} />
+                <FieldError id="name" error={errors.name} />
               </div>
-            ) : (
-              <form onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-2 items-end" noValidate>
-                {!LOCATIONIQ_TOKEN && (
-                  <>
-                  <div className="sm:col-span-1">
-                    <LocationAutocomplete
-                      id="pickupLocation"
-                      label={
-                        <>
-                          Pickup location <span className="text-navy-700 font-normal dark:text-mist-100/70">(optional)</span>
-                        </>
-                      }
-                      placeholder="Home address, hospital, hotel, landmark…"
-                      value={pickup}
-                      onChange={(v) => typePoint("pickup", v)}
-                    />
-                  </div>
-
-                  <div className="sm:col-span-1">
-                    <LocationAutocomplete
-                      id="dropoffLocation"
-                      label={
-                        <>
-                          Drop-off location <span className="text-navy-700 font-normal dark:text-mist-100/70">(optional)</span>
-                        </>
-                      }
-                      placeholder="Destination"
-                      value={dropoff}
-                      onChange={(v) => typePoint("dropoff", v)}
-                    />
-                  </div>
-
-                  <TripChoice className="sm:col-span-2" />
-                  </>
-                )}
-
-                <div className="sm:col-span-1">
-                  <label htmlFor="name" className="field-label">
-                    Full name <span className="text-alert-700 dark:text-alert-300" aria-hidden>*</span>
-                    <span className="sr-only">(required)</span>
-                  </label>
-                  <input id="name" name="name" required className="field-input" autoComplete="name" />
-                </div>
-
-                <div className="sm:col-span-1">
-                  <label htmlFor="phone" className="field-label">
-                    Phone <span className="text-alert-700 dark:text-alert-300" aria-hidden>*</span>
-                    <span className="sr-only">(required)</span>
-                  </label>
+              <div className="field">
+                <label htmlFor="phone">Phone</label>
+                <input id="phone" name="phone" type="tel" autoComplete="tel" {...invalid("phone")} />
+                <FieldError id="phone" error={errors.phone} />
+              </div>
+              <div className="field">
+                <label htmlFor="pickupDate">Pickup date</label>
+                <input id="pickupDate" name="pickupDate" type="date" {...invalid("pickupDate", "pickupDate-hint")} />
+                <p className="hint" id="pickupDate-hint">Sunday to Friday.</p>
+                <FieldError id="pickupDate" error={errors.pickupDate} />
+              </div>
+              <div className="field">
+                <label htmlFor="pickupTime">Pickup time</label>
+                <input
+                  id="pickupTime"
+                  name="pickupTime"
+                  type="time"
+                  min={OPENS}
+                  max={CLOSES}
+                  {...invalid("pickupTime", "pickupTime-hint")}
+                />
+                <p className="hint" id="pickupTime-hint">Between 7am and 7pm.</p>
+                <FieldError id="pickupTime" error={errors.pickupTime} />
+              </div>
+              {isReturn && (
+                <div className="field full">
+                  <label htmlFor="returnTime">Return pickup time</label>
                   <input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    required
-                    className="field-input"
-                    autoComplete="tel"
-                    inputMode="tel"
-                    placeholder="e.g. +1 (246) 555-0123"
+                    id="returnTime"
+                    name="returnTime"
+                    type="time"
+                    min={OPENS}
+                    max={CLOSES}
+                    {...invalid("returnTime", "returnTime-hint")}
                   />
+                  <p className="hint" id="returnTime-hint">Same day, by 7pm.</p>
+                  <FieldError id="returnTime" error={errors.returnTime} />
                 </div>
+              )}
+            </div>
 
-                <div className="sm:col-span-2">
-                  <label htmlFor="email" className="field-label">
-                    Email <span className="text-navy-700 font-normal dark:text-mist-100/70">(optional)</span>
-                  </label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    className="field-input"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                  />
-                </div>
-
-                <div className="sm:col-span-1">
-                  <label htmlFor="pickupDate" className="field-label">
-                    Pickup date <span className="text-navy-700 font-normal dark:text-mist-100/70">(optional)</span>
-                  </label>
-                  <input id="pickupDate" name="pickupDate" type="date" className="field-input" />
-                </div>
-
-                <div className="sm:col-span-1">
-                  <label htmlFor="pickupTime" className="field-label">
-                    Pickup time <span className="text-navy-700 font-normal dark:text-mist-100/70">(optional)</span>
-                  </label>
-                  <input id="pickupTime" name="pickupTime" type="time" className="field-input" />
-                </div>
-
-                {isReturn && (
-                  // Its own row, so the pairs below keep their places.
-                  <div className="sm:col-span-2 sm:w-[calc(50%-0.625rem)]">
-                    <label htmlFor="returnTime" className="field-label">
-                      Return pickup time <span className="text-navy-700 font-normal dark:text-mist-100/70">(optional)</span>
+            <fieldset>
+              <legend>
+                Please confirm <span className="optional">(all four are needed)</span>
+              </legend>
+              <div className="ticks">
+                {CONFIRMS.map((c) => (
+                  <div key={c.name}>
+                    <label className="tick">
+                      <input type="checkbox" id={c.name} name={c.name} {...invalid(c.name)} />
+                      <span>
+                        {c.label} {"hint" in c && <span className="hint">{c.hint}</span>}
+                      </span>
                     </label>
-                    <input id="returnTime" name="returnTime" type="time" className="field-input" aria-describedby="returnTime-hint" />
-                    <p id="returnTime-hint" className="mt-1 text-sm text-navy-700 dark:text-mist-100/85">
-                      Same day as your pickup. We&apos;ll confirm it when we call.
-                    </p>
+                    <FieldError id={c.name} error={errors[c.name]} />
                   </div>
-                )}
+                ))}
+              </div>
+              {CONFIRMS.some((c) => errors[c.name]) && (
+                <p className="ticks-note">
+                  If one of these isn&apos;t possible, we&apos;re sorry, we can&apos;t take this trip. Not sure?{" "}
+                  <a
+                    className="inline-link"
+                    href={`https://wa.me/${CONTACT.whatsApp}?text=${waMessage}`}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    Message us on WhatsApp
+                  </a>
+                  .
+                </p>
+              )}
+            </fieldset>
 
-                <div className="sm:col-span-1">
-                  <label htmlFor="serviceType" className="field-label">
-                    Service type <span className="text-navy-700 font-normal dark:text-mist-100/70">(optional)</span>
-                  </label>
-                  <select id="serviceType" name="serviceType" className="field-input">
-                    <option value="">Choose a service…</option>
-                    {serviceOptions.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="sm:col-span-1">
-                  <label htmlFor="passengers" className="field-label">
-                    Number of passengers <span className="text-navy-700 font-normal dark:text-mist-100/70">(optional)</span>
-                  </label>
+            <details className="fold" ref={fold}>
+              <summary>
+                <span>
+                  Add more details <span className="optional">(optional)</span>
+                </span>
+              </summary>
+              <div className="cols">
+                <div className="field">
+                  <label htmlFor="passengers">People riding, with the caregiver</label>
                   <input
                     id="passengers"
                     name="passengers"
                     type="number"
-                    min={1}
+                    inputMode="numeric"
+                    min={2}
                     max={20}
-                    className="field-input"
-                    placeholder="1"
+                    placeholder="2"
+                    {...invalid("passengers")}
                   />
+                  <FieldError id="passengers" error={errors.passengers} />
                 </div>
-
-                <fieldset className="sm:col-span-2">
-                  <legend className="field-label">
-                    Mobility needs <span className="text-navy-700 font-normal dark:text-mist-100/70">(optional, select any)</span>
-                  </legend>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                    {[
-                      "Wheelchair user",
-                      "Walker",
-                      "Cane",
-                      "Oxygen tank",
-                      "Caregiver riding along",
-                      "Extra boarding time",
-                    ].map((m) => (
-                      <label
-                        key={m}
-                        className="flex items-center gap-3 rounded-xl border-2 border-navy-600/30 bg-white px-3 py-3 min-h-[48px] hover:border-brand-700 has-checked:border-brand-700 has-checked:bg-brand-50 cursor-pointer transition
-                          dark:bg-navy-900 dark:border-navy-700 dark:hover:border-brand-400 dark:has-checked:border-brand-400 dark:has-checked:bg-brand-900/30"
-                      >
-                        <input type="checkbox" name="mobility" value={m} className="h-5 w-5 accent-brand-600 flex-none dark:accent-brand-400" />
-                        <span className="text-sm sm:text-base text-navy-800 dark:text-mist-100">{m}</span>
+                <div className="field">
+                  <label htmlFor="serviceType">Service type</label>
+                  <select id="serviceType" name="serviceType">
+                    <option value="">Choose a service</option>
+                    {serviceOptions.map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+                <fieldset className="full">
+                  <legend>Mobility needs</legend>
+                  <div className="ticks needs">
+                    {MOBILITY.map((m) => (
+                      <label key={m} className="tick">
+                        <input type="checkbox" name="mobility" value={m} />
+                        {m}
                       </label>
                     ))}
                   </div>
                 </fieldset>
-
-                <div className="sm:col-span-2">
-                  <label htmlFor="notes" className="field-label">
-                    Anything else? <span className="text-navy-700 font-normal dark:text-mist-100/70">(optional)</span>
-                  </label>
-                  <textarea
-                    id="notes"
-                    name="notes"
-                    rows={4}
-                    className="field-input resize-none"
-                    placeholder="Recurring weekly rides, multiple stops, things we should know to help you better…"
-                  />
+                <div className="field full">
+                  <label htmlFor="email">Email</label>
+                  <input id="email" name="email" type="email" autoComplete="email" />
                 </div>
-
-                {/* Honeypot — should remain empty */}
-                <div className="hidden" aria-hidden="true">
-                  <label>
-                    Leave this field empty
-                    <input name="company" tabIndex={-1} autoComplete="off" />
-                  </label>
+                <div className="field full">
+                  <label htmlFor="notes">Anything else?</label>
+                  <textarea id="notes" name="notes" />
                 </div>
+              </div>
+            </details>
 
-                {TURNSTILE_SITE_KEY && (
-                  <div className="sm:col-span-2">
-                    <TurnstileWidget
-                      siteKey={TURNSTILE_SITE_KEY}
-                      onToken={(t) => setTurnstileToken(t)}
-                      onExpire={() => setTurnstileToken("")}
-                      onError={() => setTurnstileToken("")}
-                    />
-                  </div>
-                )}
+            {/* Honeypot — should remain empty */}
+            <div hidden aria-hidden="true">
+              <label>
+                Leave this field empty
+                <input name="company" tabIndex={-1} autoComplete="off" />
+              </label>
+            </div>
 
-                {status === "error" && (
-                  <div
-                    role="alert"
-                    aria-live="assertive"
-                    className="sm:col-span-2 rounded-xl border-2 border-alert-600 bg-alert-50 px-4 py-3 text-alert-800 font-medium
-                      dark:bg-alert-800/30 dark:border-alert-400 dark:text-alert-200"
-                  >
-                    <span className="sr-only">Error: </span>
-                    {errorMsg || "Something went wrong. Please try again or call us."}
-                  </div>
-                )}
-
-                {LOCATIONIQ_TOKEN && quote && quote.state !== "same" && (
-                  // Not a live region: RideQuoteProvider announces the fare once for the page.
-                  <div
-                    className="sm:col-span-2 lg:hidden rounded-xl border-2 border-brand-700/40 bg-brand-50 px-4 py-3 text-base text-navy-800
-                      dark:border-sky-500/50 dark:bg-navy-900 dark:text-mist-100"
-                  >
-                    <FareSummary quote={quote} isReturn={isReturn} />
-                  </div>
-                )}
-
-                <div className="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-4 pt-2">
-                  <p className="text-sm text-navy-700 text-center sm:text-left dark:text-mist-100/85">
-                    Prefer to talk? Call{" "}
-                    <a
-                      href={`tel:${CONTACT.phoneTel}`}
-                      className="font-semibold text-brand-800 underline underline-offset-2 decoration-2 hover:decoration-gold-500
-                        dark:text-brand-300 dark:hover:decoration-gold-400"
-                    >
-                      {CONTACT.phoneDisplay}
-                    </a>
-                  </p>
-                  <button
-                    type="submit"
-                    disabled={status === "submitting"}
-                    className="btn-primary w-full sm:w-auto disabled:opacity-60 disabled:cursor-not-allowed"
-                  >
-                    {status === "submitting" ? "Sending…" : "Request My Ride"}
-                  </button>
-                </div>
-              </form>
+            {TURNSTILE_SITE_KEY && (
+              <TurnstileWidget
+                siteKey={TURNSTILE_SITE_KEY}
+                onToken={setTurnstileToken}
+                onExpire={() => setTurnstileToken("")}
+                onError={() => setTurnstileToken("")}
+              />
             )}
-          </div>
-        </div>
+
+            {/* The count on show goes down as fields are fixed. It is read out once, as found. */}
+            {(left > 0 || problem) && (
+              <>
+                <p className="sr-only" role="alert">{left ? toFix(foundCount) : problem}</p>
+                <p className="summary" aria-hidden="true">{left ? toFix(left) : problem}</p>
+              </>
+            )}
+            <div className="send">
+              <button type="submit" className="btn" disabled={sending}>
+                {sending ? "Sending…" : "Request my ride"}
+              </button>
+              <p className="hint">We&apos;ll call or WhatsApp to confirm the time and your fare.</p>
+            </div>
+          </form>
+        )}
       </div>
     </section>
+  );
+}
+
+/** What the customer keeps after a send, in the form's place. */
+function Ticket({ ride, onAgain }: { ride: Ride; onAgain: () => void }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  // Focus reads the heading out, so the ticket needs no live region.
+  useEffect(() => heading.current?.focus(), []);
+
+  const rows = [
+    ["From", ride.from],
+    ["To", ride.to],
+    ["Date", niceDate(ride.date) || "To be agreed"],
+    ["Time", niceTime(ride.time) || "To be agreed"],
+    [
+      "Trip",
+      !ride.isReturn ? "One way" : ride.returnTime ? `Return, pickup ${niceTime(ride.returnTime)}` : "Return",
+    ],
+  ];
+
+  return (
+    <div className="ticket">
+      <div className="ticket-head on-navy">
+        <p>Access Barbados</p>
+        <h3 ref={heading} tabIndex={-1}>
+          Ride requested
+        </h3>
+      </div>
+      <div className="fare-slab">
+        {ride.fare != null ? (
+          <Fare fare={ride.fare} isReturn={ride.isReturn} />
+        ) : (
+          <p className="fare-label">{NO_FARE}</p>
+        )}
+      </div>
+      <dl>
+        {rows.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="ticket-foot">
+        <p>
+          <span className="cash">No cash</span> We confirm your fare, then you pay first by CIBC transfer.
+        </p>
+        <p>
+          We&apos;ll call or WhatsApp to confirm. Need the ride today?{" "}
+          <a className="inline-link" href={`tel:${CONTACT.phoneTel}`}>
+            Call us
+          </a>
+          .
+        </p>
+        <a
+          className="btn"
+          href={`https://wa.me/?text=${encodeURIComponent(shareText(ride))}`}
+          target="_blank"
+          rel="noopener"
+        >
+          Send to family on WhatsApp
+        </a>
+        <button
+          type="button"
+          className="btn btn-plain"
+          onClick={() => {
+            onAgain();
+            document.getElementById("pickupLocation")?.focus();
+          }}
+        >
+          Book another ride
+        </button>
+      </div>
+    </div>
   );
 }

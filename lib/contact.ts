@@ -8,7 +8,6 @@ type ContactShape = {
   phoneTel: string;
   whatsApp: string;
   email: string;
-  addressLine: string;
   businessHours: string;
 };
 
@@ -17,8 +16,7 @@ const fallback: ContactShape = {
   phoneTel: "REPLACE_ME_PHONE_TEL",
   whatsApp: "REPLACE_ME_WHATSAPP",
   email: "REPLACE_ME_EMAIL@example.com",
-  addressLine: "Bridgetown, Barbados",
-  businessHours: "Daily, 6:00 AM – 10:00 PM",
+  businessHours: "Sunday to Friday, 7am to 7pm. Closed Saturday.",
 };
 
 const loaded = contactJson as Partial<ContactShape>;
@@ -27,7 +25,6 @@ export const CONTACT: ContactShape = {
   phoneTel: loaded.phoneTel || fallback.phoneTel,
   whatsApp: loaded.whatsApp || fallback.whatsApp,
   email: loaded.email || fallback.email,
-  addressLine: loaded.addressLine || fallback.addressLine,
   businessHours: loaded.businessHours || fallback.businessHours,
 };
 
