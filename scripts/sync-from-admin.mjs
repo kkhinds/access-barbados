@@ -54,10 +54,10 @@ try {
     throw new Error("malformed sync response (missing contact or services)");
   }
   const { baseBbd, perKmBbd } = data.fare ?? {};
-  if (typeof baseBbd !== "number" || !(baseBbd >= 0)) {
+  if (!Number.isFinite(baseBbd) || !(baseBbd >= 0)) {
     throw new Error("malformed sync response (fare.baseBbd missing or below 0)");
   }
-  if (typeof perKmBbd !== "number" || !(perKmBbd > 0)) {
+  if (!Number.isFinite(perKmBbd) || !(perKmBbd > 0)) {
     throw new Error("malformed sync response (fare.perKmBbd missing or not above 0)");
   }
 

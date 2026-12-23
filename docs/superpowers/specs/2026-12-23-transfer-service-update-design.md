@@ -67,8 +67,8 @@ The mock-up is one static file with typed-in data. Build these from the real thi
 
 - **km** is the road distance rounded to a tenth: `toKm(metres) = Math.round(metres / 100) / 10`. 7,449 m is 7.4 km.
 - **Integer maths**, as today: `fareBbd(km, base, rate) = Math.ceil((Math.round(base * 100) * 10 + Math.round(km * 10) * Math.round(rate * 100)) / 1000)`. 17.5 km gives (40,000 + 78,750) / 1000 = 118.75, so **$119**.
-- **No fare** (null) when km is 0, the rate is missing or not above 0, or the base is missing or below 0. A base of 0 is allowed.
-- **Return** = 2 × the rounded one-way fare, exactly as now (`fareLine` on the site, `tripFare` in the admin). Not changed.
+- **No fare** (null) when km is 0, the rate is missing or not above 0, the base is missing or below 0, or either is not a finite number. A base of 0 is allowed.
+- **Return** = 2 × the rounded one-way fare, exactly as now (`tripTotal` on the site, `tripFare` in the admin). `tripTotal` is the only place the site doubles.
 - **Stored prices do not change.** `price_bbd` on existing bookings stays what it was. `distance_km` was always km, so old bookings read correctly in km with no data change.
 - `toMiles` is deleted from both repos. Nothing shows miles after this.
 
@@ -169,9 +169,9 @@ Top to bottom: skip link, "Coming soon" bar, navy band (logo and name, hours, he
 | File | Change |
 |---|---|
 | `lib/fare.json` | `{ "baseBbd": 40, "perKmBbd": 4.5 }` |
-| `lib/fare.ts` | `FARE_BASE`, `FARE_RATE` from the JSON. `toKm` replaces `toMiles`. `fareBbd(km, base, rate)` as in 2.1. `fareLine` unchanged. New `boardKm` (4.2). |
+| `lib/fare.ts` | `FARE_BASE`, `FARE_RATE` from the JSON. `toKm` replaces `toMiles`. `fareBbd(km, base, rate)` as in 2.1. `fareLine` prints the same text, through `tripTotal`. New `boardKm`, `boardRows` and `priceRide` (4.2). |
 | `components/RideQuote.tsx` | `toKm`, `fareBbd(km, FARE_BASE, FARE_RATE)`. The quote's `miles` field becomes `km`. `km === 0` is the "same place" state, as 0 miles is now. |
-| `scripts/sync-from-admin.mjs` | Reads `fare.baseBbd` and `fare.perKmBbd`. Fails (strict mode) unless `baseBbd` is a number from 0 up and `perKmBbd` is a number above 0. Writes both. Log line: `($40 + $4.5/km)`. |
+| `scripts/sync-from-admin.mjs` | Reads `fare.baseBbd` and `fare.perKmBbd`. Fails (strict mode) unless `baseBbd` is a finite number from 0 up and `perKmBbd` is a finite number above 0. Writes both. Log line: `($40 + $4.5/km)`. |
 
 Places under about 50 m apart now count as the same place (it was about 80 m).
 
@@ -190,7 +190,7 @@ Eleven rows, one for each parish: the fare from a named landmark to the Queen El
 }
 ```
 
-The rows, in the file's order, which is the order shown (nearest first): St. Michael, Bridgetown. St. George, St. George Parish Church. Christ Church, Oistins. St. James, Holetown. St. Thomas, Welchman Hall. St. Philip, Six Cross Roads. St. John, Four Roads. St. Joseph, Bathsheba. St. Peter, Speightstown. St. Andrew, Belleplaine. St. Lucy, St. Lucy Parish Church.
+The rows, in the file's order, which is the order shown (nearest first): St. Michael, Bridgetown. St. George, St. George Parish Church. Christ Church, Oistins. St. James, Holetown. St. Thomas, Welchman Hall. St. John, Four Roads. St. Philip, Six Cross Roads. St. Joseph, Bathsheba. St. Peter, Speightstown. St. Andrew, Belleplaine. St. Lucy, St. Lucy Parish Church.
 
 **Filling the file.** The mock-up's coordinates and km are rough and are not used. The builder:
 
@@ -198,7 +198,7 @@ The rows, in the file's order, which is the order shown (nearest first): St. Mic
 2. Measures each row once with the site's own `routeBetween`, from the landmark to the hospital, and stores `toKm(metres)`. This is a one-off run with Node and the map token. No script is committed.
 3. Lists the eleven landmarks, km and fares in the plan for Kemar to see.
 
-**Fares are never typed.** Each is `fareBbd(km, FARE_BASE, FARE_RATE)` at build, with the return as twice that. A new rate in the admin changes the board at the next republish. As a guide at $40 + $4.50: St. George about $80, St. John about $119, St. Peter about $135, St. Lucy about $163.
+**Fares are never typed.** Each is `fareBbd(km, FARE_BASE, FARE_RATE)` at build, with the return as twice that. A new rate in the admin changes the board at the next republish. As measured, at $40 + $4.50: St. Michael $49, St. George $74, St. John $106, St. Peter $131, St. Lucy $150.
 
 **Markup.** The board is a client component, and the static export still writes its rows into the HTML, so **the fares are readable with JavaScript off**. Each row is a `<button type="button">` showing the parish, the landmark in the lighter text, and the two fares. Its accessible name is one sentence: "St. George, from St. George Parish Church: $80 one way, $160 return. Use this trip." The From, One way and Return headings are `aria-hidden`, because each button already says them. The board shows fares only: no km on screen.
 

@@ -16,7 +16,7 @@ function runStrict(body) {
   const r = spawnSync(process.execPath, [script], {
     env: {
       ...process.env,
-      ADMIN_SYNC_URL: "data:application/json," + encodeURIComponent(JSON.stringify(body)),
+      ADMIN_SYNC_URL: "data:application/json," + encodeURIComponent(typeof body === "string" ? body : JSON.stringify(body)),
       ADMIN_SYNC_STRICT: "true",
     },
     encoding: "utf8",
@@ -37,6 +37,15 @@ for (const [label, fare] of [
 ]) {
   test(`strict sync fails on a response ${label}`, () => {
     const r = runStrict({ ...base, fare });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /fare/);
+  });
+}
+
+// JSON has no Infinity, but 1e999 parses to it.
+for (const fare of ['{"baseBbd":1e999,"perKmBbd":4.5}', '{"baseBbd":40,"perKmBbd":1e999}']) {
+  test(`strict sync fails on ${fare}`, () => {
+    const r = runStrict(`{"services":[],"contact":{},"fare":${fare}}`);
     assert.equal(r.status, 1);
     assert.match(r.stderr, /fare/);
   });
