@@ -28,9 +28,12 @@ const base = { services: [], contact: { email: "a@b.c" } };
 
 for (const [label, fare] of [
   ["without fare", undefined],
-  ["with perMileBbd 0", { perMileBbd: 0 }],
-  ["with perMileBbd null", { perMileBbd: null }],
-  ["with only the old perKmBbd", { perKmBbd: 5.98 }],
+  ["with only the old perMileBbd", { perMileBbd: 10 }],
+  ["with no base", { perKmBbd: 4.5 }],
+  ["with a null base", { baseBbd: null, perKmBbd: 4.5 }],
+  ["with a base of -1", { baseBbd: -1, perKmBbd: 4.5 }],
+  ["with a null rate", { baseBbd: 40, perKmBbd: null }],
+  ["with a rate of 0", { baseBbd: 40, perKmBbd: 0 }],
 ]) {
   test(`strict sync fails on a response ${label}`, () => {
     const r = runStrict({ ...base, fare });
@@ -40,7 +43,7 @@ for (const [label, fare] of [
 }
 
 test("sync writes lib/fare.json from the fare field", () => {
-  const r = runStrict({ ...base, fare: { perMileBbd: 9.5 } });
+  const r = runStrict({ ...base, fare: { baseBbd: 40, perKmBbd: 4.5 } });
   assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(JSON.parse(readFileSync(join(r.lib, "fare.json"), "utf8")), { perMileBbd: 9.5 });
+  assert.deepEqual(JSON.parse(readFileSync(join(r.lib, "fare.json"), "utf8")), { baseBbd: 40, perKmBbd: 4.5 });
 });

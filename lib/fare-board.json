@@ -1,0 +1,16 @@
+{
+  "to": { "name": "Queen Elizabeth Hospital", "lat": 13.0955994, "lng": -59.6068097 },
+  "rows": [
+    { "parish": "St. Michael", "landmark": "Bridgetown, St. Michael", "lat": 13.0977832, "lng": -59.6184184, "km": 1.9 },
+    { "parish": "St. George", "landmark": "St. George Parish Church", "lat": 13.1306328, "lng": -59.5639134, "km": 7.4 },
+    { "parish": "Christ Church", "landmark": "Oistins, Christ Church", "lat": 13.0631947, "lng": -59.542242, "km": 9.7 },
+    { "parish": "St. James", "landmark": "Holetown, St. James", "lat": 13.1856145, "lng": -59.637289, "km": 12.7 },
+    { "parish": "St. Thomas", "landmark": "Welchman Hall, St. Thomas", "lat": 13.1863465, "lng": -59.5771509, "km": 13.2 },
+    { "parish": "St. John", "landmark": "Four Roads, St. John", "lat": 13.1705145, "lng": -59.5222355, "km": 14.5 },
+    { "parish": "St. Philip", "landmark": "Six Cross Roads, St. Philip", "lat": 13.1177607, "lng": -59.4770323, "km": 15.8 },
+    { "parish": "St. Joseph", "landmark": "Bathsheba, St. Joseph", "lat": 13.2129361, "lng": -59.5227245, "km": 18.7 },
+    { "parish": "St. Peter", "landmark": "Speightstown, St. Peter", "lat": 13.2500531, "lng": -59.6423782, "km": 20.2 },
+    { "parish": "St. Andrew", "landmark": "Belleplaine, St. Andrew", "lat": 13.2459239, "lng": -59.5627175, "km": 21.1 },
+    { "parish": "St. Lucy", "landmark": "St. Lucy Parish Church", "lat": 13.2924087, "lng": -59.6232061, "km": 24.4 }
+  ]
+}

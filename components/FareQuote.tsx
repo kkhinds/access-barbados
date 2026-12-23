@@ -84,7 +84,7 @@ export default function FareQuote() {
                 pickup={pickup}
                 dropoff={dropoff}
                 route={quote?.state === "ok" ? quote.line : null}
-                failed={quote?.state === "failed"}
+                failed={quote?.state === "failed" || (quote?.state === "ok" && !quote.line)}
                 onPick={mapPick}
                 onFail={() => setMapFailed(true)}
               />

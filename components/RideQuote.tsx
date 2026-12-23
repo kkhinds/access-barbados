@@ -4,7 +4,7 @@
 // section's quote card and its form are two views of it: the card sets the places
 // (the form does, with no map token), and the form sends them with the fare.
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { FARE_RATE, fareBbd, fareLine, inBarbados, toMiles } from "@/lib/fare";
+import { FARE_BASE, FARE_RATE, boardKm, fareBbd, fareLine, inBarbados, toKm } from "@/lib/fare";
 import { reverseGeocode, routeBetween } from "@/lib/locationiq";
 import type { LocationValue } from "./LocationAutocomplete";
 import type { Which } from "./FareMap";
@@ -17,7 +17,7 @@ type Quote =
   | { state: "working" }
   | { state: "failed" }
   | { state: "same" }
-  | { state: "ok"; miles: number; fare: number; line: [number, number][] };
+  | { state: "ok"; fare: number; line: [number, number][] | null };
 
 const EMPTY: LocationValue = { name: "", lat: null, lng: null };
 
@@ -67,11 +67,12 @@ export function RideQuoteProvider({ children }: { children: ReactNode }) {
     routeBetween({ lat: pickup.lat, lng: pickup.lng }, { lat: dropoff.lat, lng: dropoff.lng }, ctrl.signal).then(
       (r) => {
         if (ctrl.signal.aborted) return;
-        if (!r) return setQuote({ state: "failed" });
-        const miles = toMiles(r.metres);
-        if (miles === 0) return setQuote({ state: "same" });
-        const fare = fareBbd(miles, FARE_RATE);
-        setQuote(fare == null ? { state: "failed" } : { state: "ok", miles, fare, line: r.line });
+        // A fare board row keeps its own km, so the fare is the one the visitor pressed,
+        // and it stands even when the route for the line can't be had.
+        const km = boardKm(pickup, dropoff) ?? (r && toKm(r.metres));
+        if (km === 0) return setQuote({ state: "same" });
+        const fare = km && fareBbd(km, FARE_BASE, FARE_RATE);
+        setQuote(fare ? { state: "ok", fare, line: r?.line ?? null } : { state: "failed" });
       },
     );
     return () => ctrl.abort();

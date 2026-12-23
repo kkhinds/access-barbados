@@ -1,21 +1,36 @@
 // Fare rule. The admin's lib/fare.ts has the same rule: keep the two in step.
 // lib/fare.json is overwritten by scripts/sync-from-admin.mjs at build.
 import fare from "./fare.json" with { type: "json" };
+import board from "./fare-board.json" with { type: "json" };
 
-export const FARE_RATE: number = fare.perMileBbd;
+export const FARE_BASE: number = fare.baseBbd;
+export const FARE_RATE: number = fare.perKmBbd;
 
-/** Metres to miles, one decimal: 7449 -> 4.6. A tenth of a mile is 160.9344 m. Under ~80 m is 0. */
-export const toMiles = (metres: number) => Math.round(Math.round(metres) / 160.9344) / 10;
+/** Metres to km, one decimal: 7449 -> 7.4. Under 50 m is 0. */
+export const toKm = (metres: number) => Math.round(metres / 100) / 10;
 
 /**
- * miles x rate, rounded up to the next whole BBD. Integer maths on purpose:
+ * base + km x rate, rounded up to the next whole BBD. Integer maths on purpose:
  * tenths x cents is a whole number, so the ceil is the only rounding. In floating
  * point 4.4 * 12.5 is 55.00000000000001 and a plain ceil charges 56.
- * No fare for a zero distance or a rate that is missing, NaN or not above 0.
+ * No fare for a zero distance, a rate that is missing or not above 0, or a base
+ * that is missing or below 0.
  */
-export function fareBbd(miles: number, rate: number): number | null {
-  if (!(miles > 0) || !(rate > 0)) return null;
-  return Math.ceil((Math.round(miles * 10) * Math.round(rate * 100)) / 1000);
+export function fareBbd(km: number, base: number, rate: number): number | null {
+  if (!(km > 0) || !(rate > 0) || !(base >= 0)) return null;
+  return Math.ceil((Math.round(base * 100) * 10 + Math.round(km * 10) * Math.round(rate * 100)) / 1000);
+}
+
+type Point = { lat: number | null; lng: number | null };
+
+/**
+ * The fare board's own km when the trip is exactly one of its rows, else null.
+ * A fresh route can differ by a tenth of a km, and a visitor who pressed "$80"
+ * must not then see "$81".
+ */
+export function boardKm(pickup: Point, dropoff: Point): number | null {
+  if (dropoff.lat !== board.to.lat || dropoff.lng !== board.to.lng) return null;
+  return board.rows.find((r) => r.lat === pickup.lat && r.lng === pickup.lng)?.km ?? null;
 }
 
 /**
@@ -36,8 +51,8 @@ export function inBarbados(lat: number | null, lng: number | null): boolean {
 export function fitPoints(
   route: [number, number][] | null,
   failed: boolean,
-  pickup: { lat: number | null; lng: number | null },
-  dropoff: { lat: number | null; lng: number | null },
+  pickup: Point,
+  dropoff: Point,
 ): [number, number][] | null {
   if (route?.length) return route;
   if (failed && pickup.lat != null && pickup.lng != null && dropoff.lat != null && dropoff.lng != null)
