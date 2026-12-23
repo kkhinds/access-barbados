@@ -34,7 +34,7 @@ The mock-up is one static file with typed-in data. Build these from the real thi
 | "Skip to booking" | Today's skip link in `app/layout.tsx`, unchanged: "Skip to main content" to `#main`. The booking section is the first thing in `<main>`. |
 | `id="book-ride"` on the section, `id="book"` on the form | `id="book"` on the section, as today. The phone bar's Book link goes there. |
 | The brand is a link to `#top` | Plain logo and name, not a link. There is one page. |
-| A `<datalist>` of places | The real `LocationAutocomplete`, unchanged (6.1). |
+| A `<datalist>` of places | The real `LocationAutocomplete` (6.1). |
 | A typed-in fare table behind the calculator | The real `RideQuote` (4.1, 4.4). |
 | A drawn island with pins and a route | Section 4.3. |
 | Field names `pickup`, `dropoff`, `date`, `time`, `service`, `needs` | Today's names (6.3). |
@@ -115,12 +115,13 @@ Top to bottom: skip link, "Coming soon" bar, navy band (logo and name, hours, he
 | `components/FareQuote.tsx` | Becomes the trip card: Pickup, Drop-off, the trip control, the fare slab, the map box (section 4). It is `inert` from the send until "Book another ride" or a board row starts a new one (6.6). |
 | `components/BookingForm.tsx` | The section heading, the form beside the trip card, the ticket (section 6). |
 | `components/RideQuote.tsx` | Sections 4.1 and 4.4. `TripChoice` is restyled as the mock-up's ticked control and keeps `name="trip"`. |
-| `components/LocationAutocomplete.tsx` | Restyled. Gains one optional `error` prop (6.4). Behaviour unchanged. |
+| `components/LocationAutocomplete.tsx` | Restyled. Gains one optional `error` prop (6.4) and `spellCheck={false}`. A search is dropped when a newer one starts or the place is set from outside, so an old reply cannot reopen the list or replace newer results. |
 | `components/FareBoard.tsx` (new) | The parish fare board (4.2). |
 | `components/Info.tsx` (new) | "When can't you take me?", "How do I pay?" with its fold, and "How do I reach you?". Plain markup, no script. The fold is a native `<details>`, closed. |
 | `components/Footer.tsx` | Rewritten to the mock-up's one line, plus the outline credit (4.3). |
 | `components/MobileActionBar.tsx` | Restyled: Call, WhatsApp, Book. Same links as today. |
-| `components/FareMap.tsx`, `components/TurnstileWidget.tsx`, `lib/locationiq.ts` | Not changed. |
+| `components/FareMap.tsx` | Small changes only (4.3). |
+| `components/TurnstileWidget.tsx`, `lib/locationiq.ts` | Not changed. |
 | `components/Header.tsx`, `Services.tsx`, `About.tsx`, `Contact.tsx` | **Deleted.** |
 
 **Checked before deleting:**
@@ -217,14 +218,14 @@ The rows, in the file's order, which is the order shown (nearest first): St. Mic
 
 ### 4.3 The map in the fare card
 
-The fare card shows **the real Leaflet map from today's site**, not the mock-up's drawn pins and route. `FareMap.tsx` is not changed, and it is still the only file that imports Leaflet.
+The fare card shows **the real Leaflet map from today's site**, not the mock-up's drawn pins and route. `FareMap.tsx` is still the only file that imports Leaflet. Three things in it change: the pins are not tab stops (they can only be dragged), Leaflet's own prefix leaves the credit line, and a route is fitted with 48px of room on each side, 84px on the left so no pin sits under the zoom buttons.
 
 - **Before the map loads,** the gold map box shows the island's outline: one inline SVG path, `aria-hidden`, with no pins and no route. It replaces `IslandOutline`'s hand-drawn path with the mock-up's coastline (geoBoundaries, Barbados ADM0, simplified to 76 points, viewBox `0 0 300 380`). The mock-up's code that places pins on the drawing is not built.
 - **The whole map box is a button** while the outline shows, with the visible words **Pick on the map** under the outline. It calls `wantMap`, as "Pick places on the map" does today. It must fit in the box's present height at 320px wide. With no map token it is plain, not a button.
 - **When the map loads** is today's rule, unchanged: on that button, or when a typed suggestion is chosen. A board row counts, because it goes through `typePoint`. Nothing else loads it. So a visitor who only reads the page still causes no Leaflet code, no Leaflet CSS, no tile request and no call to `locationiq.com`.
 - This loads the map one step earlier than "once both places are pinned". It is the smaller change: no new state and no second trigger. It also keeps tapping the map to set a place, which today's site offers and which needs the map before any pin exists.
 - **Where the map sits.** Once wanted, the map box spans the full width of the trip card, under the fare slab: 240px high, 280px from 960px wide. Its 10px gold padding stays, so the map reads as set into the gold panel. The map has a 2px navy edge and square corners. Keep `isolate` on the box so Leaflet's layers stay under the phone bar and the suggestion lists.
-- **Hint.** `hintFor`'s line shows above the map only once the map is wanted, and stays linked with `aria-describedby`. "Loading the map…" and "The map didn't load. You can still type your pickup and drop-off above." are kept, inside the box.
+- **Hint.** `hintFor`'s line shows above the map only once the map is wanted, and stays linked with `aria-describedby`. With no pin yet there is no hint: the slab already asks for both places. "Loading the map…" and "The map didn't load. You can still type your pickup and drop-off above." are kept, inside the box.
 - **Credits.** The map keeps its own line, as today: © LocationIQ, © OpenStreetMap contributors. The outline ships, so the footer gains one small line: **Island outline: geoBoundaries, CC BY 4.0.** with "geoBoundaries" linked to `https://www.geoboundaries.org`.
 
 ### 4.4 The fare slab

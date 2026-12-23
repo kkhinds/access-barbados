@@ -33,11 +33,11 @@ const PINS = [
   ["dropoff", "B", "Drop-off pin"],
 ] as const;
 
-// Keep the island and pins clear of the zoom buttons (60×108px with margin, top
-// left) and the attribution (up to 36px tall on a phone, bottom). A route adds
-// half a pin (24px) so the whole pin shows.
+// Keep the island clear of the zoom buttons (60×108px with margin, top left) and
+// the attribution (bottom). A route gets room for a whole pin all round, and on the
+// left for the zoom buttons too. More than that and a short frame zooms too far out.
 const VIEW_PAD: L.FitBoundsOptions = { paddingTopLeft: [60, 8], paddingBottomRight: [8, 36] };
-const ROUTE_PAD: L.FitBoundsOptions = { paddingTopLeft: [84, 32], paddingBottomRight: [32, 60] };
+const ROUTE_PAD: L.FitBoundsOptions = { paddingTopLeft: [84, 48], paddingBottomRight: [48, 48] };
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -65,6 +65,7 @@ export default function FareMap({ pickup, dropoff, route, failed, onPick, onFail
       fadeAnimation: !still,
       markerZoomAnimation: !still,
     });
+    m.attributionControl.setPrefix(false);
     m.fitBounds(ISLAND, { ...VIEW_PAD, animate: false });
 
     let anyTile = false;
@@ -109,7 +110,8 @@ export default function FareMap({ pickup, dropoff, route, failed, onPick, onFail
       } else {
         pin = L.marker([v.lat, v.lng], {
           draggable: true,
-          keyboard: true,
+          // A pin can only be dragged, so a tab stop on it would do nothing. The fields work by keyboard.
+          keyboard: false,
           title: label,
           icon: L.divIcon({
             className: `fare-pin fare-pin-${letter.toLowerCase()}`,

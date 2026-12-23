@@ -45,8 +45,8 @@ export default function LocationAutocomplete({
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
   const [hi, setHi] = useState(-1);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const request = useRef<AbortController>(undefined);
 
   // aria-activedescendant moves the highlight without moving DOM focus, so the
   // list will not scroll on its own.
@@ -55,13 +55,20 @@ export default function LocationAutocomplete({
     document.getElementById(`${id}-opt-${hi}`)?.scrollIntoView({ block: "nearest" });
   }, [hi, id]);
 
+  // Drop the search under way, so a late reply can't reopen the list or replace newer results.
+  function cancelSearch() {
+    clearTimeout(timer.current);
+    request.current?.abort();
+  }
+
+  // Set from outside (the fare board, the map, a new ride) or picked: only typing
+  // gives a name with no pin.
   useEffect(() => {
-    function onClick(e: MouseEvent) {
-      if (!containerRef.current?.contains(e.target as Node)) setOpen(false);
-    }
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
-  }, []);
+    if (value.name && value.lat == null) return;
+    cancelSearch();
+    setSuggestions([]);
+    setOpen(false);
+  }, [value]);
 
   function fetchSuggestions(q: string) {
     if (!token || q.trim().length < 2) {
@@ -69,20 +76,22 @@ export default function LocationAutocomplete({
       return;
     }
     const url = `${ENDPOINT}?key=${token}&q=${encodeURIComponent(q)}&countrycodes=bb&limit=6&dedupe=1&normalizecity=1&format=json`;
-    fetch(url)
+    const { signal } = (request.current = new AbortController());
+    fetch(url, { signal })
       .then((r) => (r.ok ? r.json() : []))
       .then((data: Suggestion[]) => {
         setSuggestions(Array.isArray(data) ? data : []);
-        setOpen(true);
+        // The visitor may have moved on to another field.
+        setOpen(document.activeElement?.id === id);
         setHi(-1);
       })
-      .catch(() => setSuggestions([]));
+      .catch(() => !signal.aborted && setSuggestions([]));
   }
 
   function handleInput(next: string) {
     onChange({ name: next, lat: null, lng: null });
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => fetchSuggestions(next), 250);
+    cancelSearch();
+    timer.current = setTimeout(() => fetchSuggestions(next), 250);
   }
 
   function pick(s: Suggestion) {
@@ -90,8 +99,6 @@ export default function LocationAutocomplete({
       ? `${s.display_place}${s.display_address ? `, ${s.display_address}` : ""}`
       : s.display_name;
     onChange({ name: placeName, lat: parseFloat(s.lat), lng: parseFloat(s.lon) });
-    setOpen(false);
-    setSuggestions([]);
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -111,15 +118,18 @@ export default function LocationAutocomplete({
   }
 
   return (
-    <div ref={containerRef} className="field">
+    <div className="field">
       <label htmlFor={id}>{label}</label>
       <input
         id={id}
         value={value.name}
         onChange={(e) => handleInput(e.target.value)}
         onFocus={() => value.name.length >= 2 && suggestions.length > 0 && setOpen(true)}
+        onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
         autoComplete="off"
+        spellCheck={false}
+        maxLength={500}
         placeholder={placeholder}
         aria-invalid={!!error}
         aria-describedby={error && `${id}-err`}
@@ -135,6 +145,8 @@ export default function LocationAutocomplete({
           id={`${id}-listbox`}
           role="listbox"
           className="suggestions"
+          // Keep the focus in the field, so a press on the list or its scroll bar does not close it.
+          onMouseDown={(e) => e.preventDefault()}
         >
           {suggestions.map((s, i) => (
             <li
@@ -142,10 +154,7 @@ export default function LocationAutocomplete({
               id={`${id}-opt-${i}`}
               role="option"
               aria-selected={i === hi}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                pick(s);
-              }}
+              onMouseDown={() => pick(s)}
               onMouseEnter={() => setHi(i)}
             >
               <strong>{s.display_place ?? s.display_name}</strong>
