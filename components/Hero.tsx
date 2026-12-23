@@ -1,12 +1,28 @@
 import Image from "next/image";
 import { CONTACT, waMessage } from "@/lib/contact";
+import { boardRows } from "@/lib/fare";
+
+const from = Math.min(...boardRows.map((r) => r.fare));
+
+// Beside the logo on a wide screen, at the foot of the band on a phone.
+const hours = (
+  <>
+    <p>Open {CONTACT.businessHours}</p>
+    <p>
+      From ${from} one way.{" "}
+      <a className="inline-link" href="#fares">
+        See fares
+      </a>
+    </p>
+  </>
+);
 
 export default function Hero() {
   return (
     <>
       {/* Pre-launch notice. Delete this block when the service goes live. */}
       <p className="soon" role="status">
-        Coming soon. We&apos;re still getting set up. Bookings open shortly.
+        Coming soon. Bookings open shortly.
       </p>
       <header className="band on-navy">
         <div className="wrap">
@@ -16,7 +32,7 @@ export default function Hero() {
               <Image src="/logo.png" alt="" width={297} height={211} priority />
               Access Barbados
             </p>
-            <p className="hours-top">Open {CONTACT.businessHours}</p>
+            <div className="hours-top">{hours}</div>
           </div>
           <div className="hero">
             <div className="hero-main">
@@ -51,7 +67,7 @@ export default function Hero() {
                 <li>A caregiver rides with you</li>
               </ul>
             </div>
-            <p className="hours-low">Open {CONTACT.businessHours}</p>
+            <div className="hours-low">{hours}</div>
           </div>
         </div>
       </header>

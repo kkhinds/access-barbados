@@ -21,7 +21,7 @@ The site changes in six ways:
 5. **Paying.** Pay first by CIBC transfer. No cash. The bank details are never on the site: they come on WhatsApp once the ride is agreed.
 6. **Less to read.** Today's page has about 750 words outside its forms. The mock-up has about 300. The page answers five questions in the visitor's order: can you take me, what will it cost, how do I book, when are you open, how do I pay. Section 16 lists what goes.
 
-Still fixed: the name Access Barbados and the logo stay; the "Coming soon" bar keeps today's wording; customers see the fare only (no distance, no rate, no formula); one `aria-live` region for the fare; integer fare maths; the server works out the price and never reads the browser's figure; the staff email is plain text; no new dependencies; no new database columns.
+Still fixed: the name Access Barbados and the logo stay; customers see the fare only (no distance, no rate, no formula); one `aria-live` region for the fare; integer fare maths; the server works out the price and never reads the browser's figure; the staff email is plain text; no new dependencies; no new database columns.
 
 ### 1.1 Where the mock-up is not the truth
 
@@ -29,8 +29,9 @@ The mock-up is one static file with typed-in data. Build these from the real thi
 
 | In the mock-up | In the build |
 |---|---|
-| "Coming soon. Bookings open shortly." | Today's wording, unchanged: **Coming soon. We're still getting set up. Bookings open shortly.** It keeps `role="status"`. |
-| Phone, WhatsApp, email and hours typed in | From `CONTACT` in `lib/contact.ts`, as today. WhatsApp links keep `waMessage`. The large number under "How do I reach you?" prints `phoneDisplay` whole; there is no second format. |
+| Phone, WhatsApp, email and hours typed in | From `CONTACT` in `lib/contact.ts`, as today. WhatsApp links keep `waMessage`. The large number under "Reach us" prints `phoneDisplay` without its "+1", as in the mock-up; its link keeps the full number. |
+| "What will it cost?" and "How do I reach you?" | **Fares to the QEH**, with **In BBD. Press your parish to start a booking. Your exact fare depends on your address.**, and **Reach us**. |
+| Hours alone in the band | One line more under the hours: **From $49 one way. See fares**, linking to the board (`#fares`). The figure is the board's lowest fare, worked out at build. |
 | "Skip to booking" | Today's skip link in `app/layout.tsx`, unchanged: "Skip to main content" to `#main`. The booking section is the first thing in `<main>`. |
 | `id="book-ride"` on the section, `id="book"` on the form | `id="book"` on the section, as today. The phone bar's Book link goes there. |
 | The brand is a link to `#top` | Plain logo and name, not a link. There is one page. |
@@ -56,7 +57,7 @@ The mock-up is one static file with typed-in data. Build these from the real thi
 | Look: one accent | Gold marks the three things to act on: the phone number, the fare, and "Request my ride". |
 | Look: status by shape and word | "Yes, if" rows carry a tick and "When can't you take me?" rows a cross, each beside words. A ticked box shows a drawn tick, not colour alone. |
 | Look: tabular figures | The fare and every board figure use `tabular-nums`. |
-| Copy | Sentence case, no em dashes, active verbs. Headings are the visitor's questions. |
+| Copy | Sentence case, no em dashes, active verbs. Headings are the visitor's questions, or say plainly what is there. |
 | Motion | The only movement is the scroll after a board row is pressed. It is instant under `prefers-reduced-motion: reduce`. |
 
 ## 2. Rules that apply everywhere
@@ -106,7 +107,7 @@ The copy is the mock-up's, word for word, apart from the rows in 1.1. Nothing fr
 
 ### 3.1 Order, files and what is deleted
 
-Top to bottom: skip link, "Coming soon" bar, navy band (logo and name, hours, headline, lead, Call and WhatsApp buttons, "Can you take me? Yes, if"), then `<main id="main">` with the booking section (`id="book"`), the fare board, "When can't you take me?" beside "How do I pay?", and "How do I reach you?", then the footer, then the phone bar.
+Top to bottom: skip link, "Coming soon" bar, navy band (logo and name, hours, headline, lead, Call and WhatsApp buttons, "Can you take me? Yes, if"), then `<main id="main">` with the booking section (`id="book"`), the fare board, "When can't you take me?" beside "How do I pay?", and "Reach us", then the footer, then the phone bar.
 
 | File | What happens |
 |---|---|
@@ -117,7 +118,7 @@ Top to bottom: skip link, "Coming soon" bar, navy band (logo and name, hours, he
 | `components/RideQuote.tsx` | Sections 4.1 and 4.4. `TripChoice` is restyled as the mock-up's ticked control and keeps `name="trip"`. |
 | `components/LocationAutocomplete.tsx` | Restyled. Gains one optional `error` prop (6.4) and `spellCheck={false}`. A search is dropped when a newer one starts or the place is set from outside, so an old reply cannot reopen the list or replace newer results. |
 | `components/FareBoard.tsx` (new) | The parish fare board (4.2). |
-| `components/Info.tsx` (new) | "When can't you take me?", "How do I pay?" with its fold, and "How do I reach you?". Plain markup, no script. The fold is a native `<details>`, closed. |
+| `components/Info.tsx` (new) | "When can't you take me?", "How do I pay?" with its fold, and "Reach us". Plain markup, no script. The fold is a native `<details>`, closed. |
 | `components/Footer.tsx` | Rewritten to the mock-up's one line, plus the outline credit (4.3). |
 | `components/MobileActionBar.tsx` | Restyled: Call, WhatsApp, Book. Same links as today. |
 | `components/FareMap.tsx` | Small changes only (4.3). |
@@ -133,7 +134,7 @@ Top to bottom: skip link, "Coming soon" bar, navy band (logo and name, hours, he
 **Dead after the rebuild. Delete each one; grep first to confirm nothing else uses it:**
 
 - The header menu: `navLinks`, the mobile menu and `#mobile-nav`, the sticky header, and the effect that writes `--header-h`. With it go `scroll-padding-top` in `globals.css` and the `lg:top-[calc(var(--header-h…` class in `FareQuote.tsx`.
-- Anchors `#top`, `#services`, `#about`, `#contact` and `#quote`. The only anchors left are `#main` and `#book`.
+- Anchors `#top`, `#services`, `#about`, `#contact` and `#quote`. The only anchors left are `#main`, `#book` and `#fares`.
 - The "Send a message" form and its fields `c-name`, `c-phone`, `c-email`, `c-message`.
 - The nine service cards and their icons, the four About points, the trust strip, the footer's link columns and its "All rights reserved" row.
 - `IslandOutline`'s hand-drawn path (4.3 replaces it), the "Clear map pins" button, and the second fare box inside the form (`lg:hidden`). `clearPins` becomes `newRide`, which also clears the ticket and the trip type.
@@ -246,7 +247,7 @@ The pay line is not on the trip card. It is in the ticket (6.6), the fourth conf
 
 ## 5. Site: hours
 
-Where the page says the hours, it prints `CONTACT.businessHours`: in the band and under "How do I reach you?". After the data edit in section 10 that reads **Sunday to Friday, 7am to 7pm. Closed Saturday.** The fallback in `lib/contact.ts` and the placeholder in `lib/contact.json` get the same text.
+Where the page says the hours, it prints `CONTACT.businessHours`: in the band and under "Reach us". After the data edit in section 10 that reads **Sunday to Friday, 7am to 7pm. Closed Saturday.** The fallback in `lib/contact.ts` and the placeholder in `lib/contact.json` get the same text.
 
 In the booking form:
 
@@ -564,7 +565,7 @@ Against the real admin and a temporary copy of Kemar's data, then the live pair 
 4. Site: QEH to Oistins. Note the fare. Send the booking. The admin and the email show the same fare, in km. An old booking still shows its old price, now beside km.
 5. Return: the fare doubles on the site and in the admin.
 6. **The board.** Press each of the eleven rows in turn. Pickup and Drop-off fill, the map shows both pins and the route, focus is on "Where are you going?", and the slab shows exactly the row's one-way figure; choose Return and it shows the row's return figure. Then, for each row, type the same two places by hand and choose them from the suggestions: the live fare is within $2 of the row. Drag a pin after pressing a row: the fare changes to a live one.
-7. **JavaScript off.** All eleven rows and their fares are readable on a phone-width screen, with no "Show all" button. The phone number, the hours, the "Yes, if" list and the pay line are readable.
+7. **JavaScript off.** All eleven rows and their fares are readable on a phone-width screen, with no "Show all" button. The phone number, the hours, the "Yes, if" list and "How do I pay?" are readable.
 8. Send with nothing filled in: a message under Pickup, Drop-off, Full name, Phone and each of the four boxes, the group line, the summary "8 things to fix. They are marked above.", focus in Pickup, nothing sent (network panel). Fix them one at a time: each message clears.
 9. Pick a Saturday: the message shows under the date. Pick 6:30am, then 7:30pm: the message shows under the time. For a return, pick a return time before the pickup time, then 7:30pm: each message shows under the return time.
 10. Open the fold, enter 1 person, close the fold and send: the fold opens, the message shows under the field and focus is in it.
@@ -593,7 +594,7 @@ Phone (375px) and desktop (1440px), light and dark, each beside the mock-up:
 3. The form: untouched; with the fold open; with every error; with a Saturday and an out-of-hours time.
 4. The ticket: with a fare, and without one.
 5. The fare board: on a phone closed and open; on a desktop in two columns.
-6. "When can't you take me?", "How do I pay?" with its fold open, "How do I reach you?", the footer and the phone bar.
+6. "When can't you take me?", "How do I pay?" with its fold open, "Reach us", the footer and the phone bar.
 7. Admin: Fare settings (clean, and with an error under each field), the Settings summary, and a booking page showing km.
 
 ## 13. Out of scope
@@ -648,7 +649,7 @@ So Kemar can object. Each line is something on today's site that the new page do
 | The "Send a message" form | Calls, uses WhatsApp, or emails `bookings@accessbim.com`. A question with no ride attached can no longer be left on the site itself. |
 | The nine service cards and their descriptions | One line: "We go anywhere on the island: the doctor, physio, shopping, church, the airport." The Service type list in the form still names each service. |
 | Cruise terminal pickup, care home visits and family outings, as named things on the page | They are in the Service type list only, inside the fold. |
-| Medication pickup as a bookable service | One line under "How do I reach you?", arranged on WhatsApp. |
+| Medication pickup as a bookable service | One line under "Reach us", arranged on WhatsApp. |
 | The About section: its two paragraphs, "Standing weekly rides" and "We wait at appointments" | "Bajan-owned, Barbadian-run" stays in the footer. Waiting is in the pay fold. Weekly rides are not mentioned; a customer can ask, or write it under "Anything else?". |
 | The trust strip ("On time, every ride" and five more) | Nothing. Two of them are in the lead and the "Yes, if" list. |
 | The header menu and the footer links | Nothing to reach: the page is short enough to scroll. |
@@ -659,7 +660,7 @@ So Kemar can object. Each line is something on today's site that the new page do
 | "Clear map pins" | Type over a place, or drag its pin. |
 | Sending a request with no places | Both places are needed (open question 6). |
 | Email, service type, people, mobility needs and notes on show | One press on "Add more details". |
-| A phone number link beside the send button ("Prefer to talk? Call") | The number is in the hero, in the phone bar, and under "How do I reach you?". |
+| A phone number link beside the send button ("Prefer to talk? Call") | The number is in the hero, in the phone bar, and under "Reach us". |
 | The address line "Bridgetown, Barbados" | "Access Barbados, Bridgetown." in the footer. |
 | The longer, gentler error messages, and a reason under each unticked confirmation | One short line each, and one kind line for the group. |
 | "All rights reserved" | The © line only. |

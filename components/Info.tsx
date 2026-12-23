@@ -62,9 +62,9 @@ export default function Info() {
       </div>
 
       <section className="sec reach">
-        <h2>How do I reach you?</h2>
+        <h2>Reach us</h2>
         <a className="tel" href={`tel:${CONTACT.phoneTel}`}>
-          {CONTACT.phoneDisplay}
+          {CONTACT.phoneDisplay.replace(/^\+1 /, "")}
         </a>
         <p>{CONTACT.businessHours}</p>
         <p>We go anywhere on the island: the doctor, physio, shopping, church, the airport.</p>
