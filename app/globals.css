@@ -17,7 +17,6 @@
 
   --color-page: #ffffff;
   --color-ink: #0b1d3a;
-  --color-ink-2: #33456a;
   --color-mute: #4f6285;
   --color-band: #0b1d3a;
   --color-rule: #d0daea;
@@ -37,7 +36,6 @@
   :root {
     --color-page: #071325;
     --color-ink: #f2f6fc;
-    --color-ink-2: #c5d1e5;
     --color-mute: #a3b4ce;
     --color-band: #0e2244;
     --color-rule: #2a4067;
@@ -125,6 +123,9 @@
   :focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 3px;
+  }
+  ::-webkit-calendar-picker-indicator:focus-visible {
+    outline: 3px solid var(--color-focus);
   }
   .on-navy :focus-visible {
     outline-color: var(--color-gold-400);
@@ -345,6 +346,10 @@
     border: 2px solid var(--color-ink);
     border-radius: 6px;
   }
+  /* The gold runs the full width of the card. */
+  .trip-card p {
+    max-width: none;
+  }
   .trip-in {
     grid-column: 1 / -1;
     display: grid;
@@ -411,6 +416,7 @@
   }
   .stop-a::before,
   .stop-b::before {
+    content: "A";
     content: "A" / "";
     position: absolute;
     z-index: 1;
@@ -429,6 +435,7 @@
     line-height: 1;
   }
   .stop-b::before {
+    content: "B";
     content: "B" / "";
     background: var(--color-navy-900);
     color: #fff;
@@ -520,6 +527,10 @@
     line-height: 1.3;
   }
   .fare-figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
     margin-top: 4px;
     font: 700 4rem/0.9 var(--font-display);
     font-variant-numeric: tabular-nums lining-nums;
@@ -545,7 +556,7 @@
     font-size: 1.125rem;
     line-height: 1.1;
   }
-  .map-box svg {
+  .map-box > svg {
     width: auto;
     height: 88px;
     overflow: visible;
@@ -557,6 +568,7 @@
   button.map-box {
     text-decoration: underline;
     text-underline-offset: 0.18em;
+    text-wrap: balance;
   }
   button.map-box:hover {
     background: var(--color-gold-500);
@@ -572,6 +584,8 @@
   .with-map .map-box {
     grid-column: 1 / -1;
     display: block;
+    /* Chrome applies justify-items to block layout too, and would shrink the map to nothing. */
+    place-items: normal;
     border-top: 0;
     padding: 0 10px 10px;
     font-weight: 500;
@@ -675,11 +689,13 @@
     display: none;
   }
   .fold > summary::after {
+    content: "+";
     content: "+" / "";
     font-size: 1.75rem;
     line-height: 1;
   }
   .fold[open] > summary::after {
+    content: "\2212";
     content: "\2212" / "";
   }
   .fold > summary:hover {
@@ -979,6 +995,9 @@
     .hours-top {
       display: block;
     }
+    .hours-low {
+      display: none;
+    }
     .actions {
       grid-template-columns: auto auto;
       justify-content: start;
@@ -1022,9 +1041,6 @@
     .lead {
       font-size: 1.3125rem;
     }
-    .hours-low {
-      display: none;
-    }
     .can {
       border-top: 2px solid #fff;
       padding-top: 16px;
@@ -1049,7 +1065,7 @@
     .trip-card {
       grid-template-columns: 1fr 170px;
     }
-    .map-box svg {
+    .map-box > svg {
       height: 150px;
     }
     .map-frame {
