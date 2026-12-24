@@ -37,7 +37,8 @@ export default function FareBoard() {
       <div className="wrap">
         <h2>Fares to the QEH</h2>
         <p>
-          In BBD. Press your parish to start a booking. Your exact fare depends on your address.
+          Prices are in Barbados dollars. Choose your parish to start booking. Your exact fare depends
+          on your address.
         </p>
         <div className="board-cols">
           {head}
@@ -50,7 +51,7 @@ export default function FareBoard() {
                   key={r.parish}
                   type="button"
                   className="board-row"
-                  aria-label={`${r.parish}, from ${from}: $${r.fare} one way, $${tripTotal(r.fare, true)} return. Use this trip.`}
+                  aria-label={`${r.parish}, from ${from}: $${r.fare} one way, $${tripTotal(r.fare, true)} return. Book this trip.`}
                   onClick={() => book(r)}
                 >
                   <span className="parish">

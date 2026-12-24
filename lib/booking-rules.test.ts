@@ -4,7 +4,7 @@ import { bookingBody, bookingErrors, hoursErrors, niceDate, niceTime, shareText 
 import { CONTACT } from "./contact.ts";
 
 const SATURDAY = "We're closed on Saturdays. Choose another day.";
-const HOURS = "Choose a time from 7am to 7pm.";
+const HOURS = "Choose a time between 7am and 7pm.";
 const ORDER = "Choose a time after your pickup time.";
 
 test("Saturday is closed", () => {
@@ -60,18 +60,18 @@ const ride = {
 test("shareText: a full return booking", () => {
   assert.equal(
     shareText(ride),
-    `Access Barbados ride requested
+    `Ride requested with Access Barbados
 From: Four Roads, St. John
 To: Queen Elizabeth Hospital
 Tue, 17 Nov, 9:00 am
 Return, back at 3:30 pm
 Estimated fare: $238 BBD return
-Pay first by CIBC transfer, no cash.
+Payment is by bank transfer before the ride. No cash.
 Access Barbados ${CONTACT.phoneDisplay}`,
   );
 });
 
-test("shareText leaves out what is not known, and always says Pay first", () => {
+test("shareText leaves out what is not known, and always says to pay before the ride", () => {
   const oneWay = shareText({ ...ride, isReturn: false });
   assert.doesNotMatch(oneWay, /back at/);
   assert.match(oneWay, /Estimated fare: \$119 BBD\n/);
@@ -81,7 +81,7 @@ test("shareText leaves out what is not known, and always says Pay first", () => 
   const bare = shareText({ ...ride, date: "", time: "", returnTime: "", fare: null });
   assert.equal(bare.split("\n").length, 5);
   for (const t of [oneWay, bare]) {
-    assert.match(t, /Pay first/);
+    assert.match(t, /before the ride. No cash/);
     assert.doesNotMatch(t, /Paid/);
   }
 });
@@ -122,14 +122,14 @@ test("bookingBody keeps the endpoint's keys, and sends a return time only for a 
 test("a complete booking has no errors", () => assert.deepEqual(bookingErrors(body()), {}));
 
 test("an unticked confirmation is an error on that one", () => {
-  assert.deepEqual(bookingErrors(body({}, TICKS.slice(1))), { canTransfer: "Tick this to book." });
+  assert.deepEqual(bookingErrors(body({}, TICKS.slice(1))), { canTransfer: "Please tick this to book." });
   assert.equal(Object.keys(bookingErrors(body({}, []))).length, 4);
 });
 
 test("people: a whole number from 2 to 20, or blank", () => {
   for (const n of ["", "2", "20"]) assert.deepEqual(bookingErrors(body({ passengers: n })), {});
   assert.deepEqual(bookingErrors(body({ passengers: "1" })), {
-    passengers: "A caregiver rides too. Enter 2 or more.",
+    passengers: "Count the caregiver too. Enter 2 or more.",
   });
   for (const n of ["0", "-3", "2.5", "21", "x"])
     assert.deepEqual(bookingErrors(body({ passengers: n })), { passengers: "Enter a number from 2 to 20." });
@@ -147,11 +147,11 @@ test("email: a whole address, or blank", () => {
 test("name, phone and both places are needed", () => {
   assert.deepEqual(bookingErrors(body({ name: " ", phone: "123" })), {
     name: "Enter your full name.",
-    phone: "Enter a number we can call.",
+    phone: "Enter a phone number we can call.",
   });
   const b = { ...body(), pickupLocation: " ", dropoffLocation: "" };
   assert.deepEqual(bookingErrors(b), {
-    pickupLocation: "Enter where we collect you.",
-    dropoffLocation: "Enter where you are going.",
+    pickupLocation: "Tell us where to pick you up.",
+    dropoffLocation: "Tell us where you're going.",
   });
 });

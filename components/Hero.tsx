@@ -9,7 +9,7 @@ const hours = (
   <>
     <p>Open {CONTACT.businessHours}</p>
     <p>
-      From ${from} one way.{" "}
+      Rides from ${from} one way.{" "}
       <a className="inline-link" href="#fares">
         See fares
       </a>
@@ -42,8 +42,8 @@ export default function Hero() {
                 We&apos;ll be there.
               </h1>
               <p className="lead">
-                Door-to-door rides across Barbados. Your driver folds your wheelchair into the trunk
-                and waits until you are safely inside.
+                We take you door to door, anywhere in Barbados. Your driver loads your wheelchair
+                and waits until you&apos;re safely inside.
               </p>
               <div className="actions">
                 <a className="btn btn-call" href={`tel:${CONTACT.phoneTel}`}>
@@ -60,11 +60,11 @@ export default function Hero() {
               </div>
             </div>
             <div className="can">
-              <h2>Can you take me? Yes, if</h2>
+              <h2>We can take you if:</h2>
               <ul>
-                <li>You can move to a car seat with help</li>
-                <li>Your wheelchair or walker folds</li>
-                <li>A caregiver rides with you</li>
+                <li>you can move to a car seat with help</li>
+                <li>your wheelchair or walker folds</li>
+                <li>a caregiver rides with you</li>
               </ul>
             </div>
             <div className="hours-low">{hours}</div>
