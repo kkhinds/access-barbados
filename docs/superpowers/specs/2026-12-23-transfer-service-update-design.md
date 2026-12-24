@@ -227,7 +227,7 @@ The fare card shows **the real Leaflet map from today's site**, not the mock-up'
 - This loads the map one step earlier than "once both places are pinned". It is the smaller change: no new state and no second trigger. It also keeps tapping the map to set a place, which today's site offers and which needs the map before any pin exists.
 - **Where the map sits.** Once wanted, the map box spans the full width of the trip card, under the fare slab: 240px high, 280px from 960px wide. Its 10px gold padding stays, so the map reads as set into the gold panel. The map has a 2px navy edge and square corners. Keep `isolate` on the box so Leaflet's layers stay under the phone bar and the suggestion lists.
 - **Hint.** `hintFor`'s line shows above the map only once the map is wanted, and stays linked with `aria-describedby`. With no pin yet there is no hint: the slab already asks for both places. "Loading the map…" and "The map didn't load. You can still type your pickup and drop-off above." are kept, inside the box.
-- **Credits.** The map keeps its own line, as today: © LocationIQ, © OpenStreetMap contributors. The outline ships, so the footer gains one small line: **Island outline: geoBoundaries, CC BY 4.0.** with "geoBoundaries" linked to `https://www.geoboundaries.org`.
+- **Credits.** The map keeps its own line, as today: © LocationIQ, © OpenStreetMap contributors. The outline is Natural Earth's, which is public domain, so the footer carries no credit for it (Kemar, 2026-12-24).
 
 ### 4.4 The fare slab
 
