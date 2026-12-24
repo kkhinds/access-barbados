@@ -61,7 +61,7 @@ export const shareText = (r: Ride) =>
 
 /** All four are needed. */
 export const CONFIRMS = [
-  { name: "canTransfer", label: "The rider can move into a car seat, with help from their caregiver if needed." },
+  { name: "canTransfer", label: "The passenger can move into a car seat, with help from their caregiver if needed." },
   {
     name: "aidFolds",
     label: "Any wheelchair, walker or scooter can fold and fit in a car trunk.",
