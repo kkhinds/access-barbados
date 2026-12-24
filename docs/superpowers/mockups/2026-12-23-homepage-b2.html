@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Access Barbados | Wheelchair Transfer Rides in Barbados (Direction B2: The route)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --navy:#0B1D3A; --gold:#FFC20E; --gold-h:#E8AE00;
+  --bg:#FFFFFF; --ink:#0B1D3A; --ink2:#33456A; --mute:#4F6285; --band:#0B1D3A; --soft:#D0DAEA;
+  --blue:#1166CC; --link:#0F5BB8; --focus:#1166CC; --tint:#EEF4FC; --err:#B3261E;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#071325; --ink:#F2F6FC; --ink2:#C5D1E5; --mute:#A3B4CE; --band:#0E2244; --soft:#2A4067;
+  --blue:#2FB1FF; --link:#7CC9FF; --focus:#FFC20E; --tint:#102748; --err:#FFB4A9;
+}}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.1875rem/1.5 Barlow,system-ui,sans-serif;font-variant-numeric:lining-nums;padding-bottom:66px}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+ul{padding:0;list-style:none}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:.95}
+a{color:var(--link);text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.band :focus-visible,.bar :focus-visible{outline-color:var(--gold)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.skip{position:absolute;left:8px;top:-80px;z-index:9;background:var(--gold);color:var(--navy);font-weight:600;padding:12px 16px;border-radius:4px}
+.skip:focus{top:8px}
+
+.soon{background:var(--gold);color:var(--navy);text-align:center;padding:7px 16px;font-weight:600;font-size:1.125rem}
+.band{background:var(--band);color:#fff}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font:600 1.5rem/1 "Barlow Condensed",sans-serif;min-height:56px}
+.brand img{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#fff}
+.open{display:none;color:#C9D6EA;font-size:1.125rem}
+.hero{padding:12px 0 28px;display:grid;gap:18px}
+.hero .l{display:grid;gap:16px}
+h1{font-size:clamp(3.75rem,16.5vw,4.5rem);letter-spacing:-.01em;line-height:.88}
+.lead{max-width:34ch;color:#E3EAF5;line-height:1.4}
+.can h2{font:600 1.1875rem/1.3 Barlow,sans-serif;color:var(--gold)}
+.can li,.cant li{position:relative;padding-left:32px;line-height:1.35}
+.can li{margin-top:6px}
+.can li::before,.cant li::before{content:"";position:absolute;left:0;top:.18em;width:22px;height:22px;background:var(--gold);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.can{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3.5 10.5l4.5 4.5 8.5-10' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.cant{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.5 4.5l11 11m0-11l-11 11' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")}
+.acts{display:grid;grid-template-columns:1fr auto;gap:10px}
+.hrs{color:#C9D6EA}
+.btn{font:600 1.1875rem/1 Barlow,sans-serif;min-height:60px;padding:0 20px;border-radius:4px;border:2px solid var(--navy);background:var(--gold);color:var(--navy);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;transition:background-color .12s,transform .08s}
+.btn:hover{background:var(--gold-h)}
+.btn:active{transform:translateY(2px)}
+.btn.call{font:700 1.75rem/1 "Barlow Condensed",sans-serif;white-space:nowrap;padding:0 12px}
+.btn.line{background:transparent;color:#fff;border-color:#fff}
+.btn.line:hover{background:rgba(255,255,255,.14)}
+.btn.plain{background:var(--bg);color:var(--ink);border-color:var(--ink)}
+.btn.plain:hover{background:var(--tint)}
+
+section{scroll-margin-top:12px}
+.sec{padding:36px 0}
+.sec h2,.fares h2{font-size:clamp(2.5rem,5vw,3.5rem);margin-bottom:20px}
+.sec p{max-width:60ch}
+.sec p+p{margin-top:12px}
+.sec h2:has(+.go){margin-bottom:8px}
+.go{margin-bottom:20px;color:var(--ink2)}
+
+/* Booking */
+.book{display:grid;gap:28px}
+.trip{border:2px solid var(--ink);border-radius:6px;align-self:start;display:grid;grid-template-columns:1fr 116px}
+.trip .in{grid-column:1/-1;padding:14px 16px 18px;display:grid;gap:16px}
+.f{display:grid;gap:6px;align-content:start;position:relative}
+label,legend{font-weight:600;padding:0}
+.opt{font-weight:400;color:var(--mute)}
+.hint{font-size:1.125rem;color:var(--mute);line-height:1.35}
+input:not([type=radio],[type=checkbox]),select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:4px;min-height:56px;padding:10px 12px;width:100%}
+::placeholder{color:var(--mute);opacity:1}
+textarea{min-height:112px;resize:vertical}
+input:not([type=radio],[type=checkbox]):hover,select:hover,textarea:hover{background:var(--tint)}
+[aria-invalid=true]:not([type=checkbox]){border-color:var(--err);border-width:3px}
+.err{color:var(--err);font-weight:600;font-size:1.125rem;line-height:1.35}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+/* The route: pickup A to drop-off B, drawn on the card's own edge so it costs the fields no width. */
+.pa::before,.pb::before{content:"A";position:absolute;z-index:1;left:-31px;top:48px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 1rem/1 Barlow,sans-serif;background:var(--gold);color:var(--navy);border:2px solid var(--navy)}
+.pb::before{content:"B";background:var(--navy);color:#fff;border-color:#fff}
+.pa::after,.pb::after{content:"";position:absolute;left:-19px;width:4px;background:var(--blue)}
+.pa::after{top:62px;bottom:-16px}
+.pb::after{top:0;height:62px}
+.seg{display:grid;grid-template-columns:1fr 1fr;margin-top:6px;border:2px solid var(--ink);border-radius:4px}
+.seg label{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;cursor:pointer;position:relative}
+.seg label+label{border-left:2px solid var(--ink)}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg label:has(:checked){background:var(--ink);color:var(--bg)}
+.seg label:has(:checked)::before{content:"";width:18px;height:10px;border-left:3px solid;border-bottom:3px solid;transform:rotate(-45deg) translate(2px,-3px)}
+.seg label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:4px;z-index:1}
+.seg label:not(:has(:checked)):hover{background:var(--tint)}
+.fare,.mapbox{background:var(--gold);color:var(--navy);border-top:2px solid var(--ink)}
+.fare{padding:14px 0 14px 16px;align-self:stretch;display:grid;align-content:center}
+.fare .lab{font-weight:600}
+.fare .num{font:700 4rem/.9 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums lining-nums;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin-top:4px}
+.fare .num small{font:600 1.125rem Barlow,sans-serif}
+.fare #fareMsg{font-weight:600;line-height:1.3}
+.pay{grid-column:1/-1;background:var(--gold);color:var(--navy);padding:0 16px 14px;font-weight:500;line-height:1.35}
+.mapbox{display:grid;place-items:center;padding:10px 10px 10px 4px}
+.map{width:100%;height:auto;display:block;overflow:visible}
+.isle{fill:#fff;stroke:var(--navy);stroke-width:3;stroke-linejoin:round}
+.rt{fill:none;stroke:var(--blue);stroke-width:9;stroke-linecap:round}
+.pin{stroke:var(--navy);stroke-width:4;r:30px}.pinA{fill:var(--gold)}.pinB{fill:var(--navy);stroke:#fff}
+.pin-t{font:600 34px Barlow,sans-serif;fill:var(--navy);transform:translateY(6px)}.pin-tB{fill:#fff}
+.who,.fields,.cols{display:grid;gap:20px;align-content:start}
+.cks{display:grid;margin-top:6px;border-top:2px solid var(--ink)}
+.ck{display:flex;gap:14px;align-items:flex-start;min-height:56px;padding:14px 8px 14px 6px;border-bottom:1px solid var(--soft);font-weight:400;line-height:1.35;cursor:pointer}
+.ck:hover{background:var(--tint)}
+.ck:has(:checked){font-weight:500}
+.ck:has([aria-invalid=true]){outline:3px solid var(--err);outline-offset:-3px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;flex:none;border:2px solid var(--ink);border-radius:4px;background:var(--bg);display:grid;place-content:center;cursor:pointer}
+input[type=checkbox]:checked{background:var(--ink)}
+input[type=checkbox]:checked::after{content:"";width:15px;height:8px;border-left:3px solid var(--bg);border-bottom:3px solid var(--bg);transform:rotate(-45deg) translate(1px,-2px)}
+.ck .hint{display:block}
+.cks .err{padding:6px 6px 10px;border-bottom:1px solid var(--soft)}
+.note{margin-top:10px}
+.more>summary{cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;list-style:none;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:0 6px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:600 1.75rem/1 Barlow,sans-serif}
+details[open]>summary::after{content:"\2212"}
+summary:hover{background:var(--tint)}
+.more>.cols{padding:20px 0 8px}
+.send{display:grid;gap:12px}
+.send .btn{width:100%;min-height:68px;font-size:1.3125rem}
+.sum{color:var(--err);font-weight:600}
+.sent{border:2px solid var(--ink);border-top-width:10px;border-radius:6px;padding:20px 16px;display:grid;gap:12px;justify-items:start}
+.sent h3{font:700 2.5rem/1 "Barlow Condensed",sans-serif}
+.done .fields{display:none}
+
+/* Parish fare board: the same road table and fare rule as the calculator. */
+.fares{background:var(--band);color:#fff;padding:40px 0 44px}
+.fares p{color:#D5DFEE;max-width:52ch}
+.cols2{margin-top:20px}
+.head,.row{display:grid;grid-template-columns:1fr 4.75rem 5.25rem;gap:8px;align-items:center;text-align:right;width:100%}
+.head{font-weight:600;color:#C9D6EA;padding:0 8px 8px;border-bottom:2px solid #fff}
+.head span:first-child,.par{text-align:left}
+.head+.head{display:none}
+.row{font:inherit;color:#fff;background:none;border:0;border-bottom:1px solid #3B4F73;min-height:66px;padding:8px;cursor:pointer;transition:background-color .12s}
+.row:hover{background:#1B3157}
+.row:active{background:#24406F}
+.par{font:600 1.625rem/1.05 "Barlow Condensed",sans-serif}
+.par small{display:block;font:400 1.125rem/1.25 Barlow,sans-serif;color:#C9D6EA;margin-top:2px}
+.amt{font:700 2rem/1 "Barlow Condensed",sans-serif;color:var(--gold);font-variant-numeric:tabular-nums lining-nums}
+#board:not(.all) .row:nth-child(n+5){display:none}
+.moreb{margin-top:16px;width:100%}
+
+.pair{display:grid;gap:36px}
+.cant li{padding:12px 0 12px 34px;border-bottom:1px solid var(--soft)}
+.cant li:first-child{border-top:2px solid var(--ink)}
+.cant li::before{background:var(--err);top:14px}
+.cant p{margin-top:16px}
+.fold{margin-top:16px}
+.fold>summary{cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;list-style:none;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:0 6px}
+.terms div{padding:12px 6px;border-bottom:1px solid var(--soft)}
+.terms dt{font-weight:600}
+.cash{font-weight:600;background:var(--gold);color:var(--navy);padding:0 6px;border-radius:2px;white-space:nowrap}
+.tel{font:700 clamp(3rem,14vw,6rem)/.9 "Barlow Condensed",sans-serif;color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap;display:inline-block;margin-bottom:12px;padding:4px 0}
+.tel:hover{text-decoration:underline;text-decoration-thickness:6px;text-decoration-color:var(--gold)}
+.reach{display:flex;flex-wrap:wrap;gap:0 32px;margin-top:8px}
+.reach a{font-weight:600;min-height:48px;display:inline-flex;align-items:center}
+.inl{display:inline-block;padding:12px 0;margin:-12px 0}
+footer{background:var(--band);color:#C9D6EA;padding:24px 0 28px;font-size:1.125rem}
+
+.bar{position:fixed;inset:auto 0 0 0;z-index:5;display:grid;grid-template-columns:1fr 1fr 1.2fr;background:var(--navy);border-top:2px solid #fff}
+.bar a{min-height:64px;display:grid;place-items:center;font-weight:600;color:#fff;text-decoration:none;border-left:1px solid #3B4F73}
+.bar a:first-child{border-left:0}
+.bar a:last-child{background:var(--gold);color:var(--navy)}
+
+@media (max-width:359px){input:not([type=radio],[type=checkbox]){padding:10px 8px}.head,.row{grid-template-columns:1fr 4.25rem 4.75rem;gap:4px}.row,.head{padding-left:4px;padding-right:4px}.trip .in{padding:14px 12px 18px}.pa::before,.pb::before{left:-27px}.pa::after,.pb::after{left:-15px}.acts{grid-template-columns:1fr}.fare .num{font-size:3.25rem}.trip{grid-template-columns:1fr 96px}}
+@media (min-width:640px){
+  .cols{grid-template-columns:1fr 1fr}
+  .cols .full{grid-column:1/-1}
+  .needs{grid-template-columns:repeat(3,1fr);column-gap:16px}
+  .open{display:block}
+  .acts{grid-template-columns:auto auto;justify-content:start}
+  .btn.call{padding:0 24px;font-size:2rem}
+  #board:not(.all) .row:nth-child(n+5){display:grid}
+  .moreb{display:none}
+}
+@media (min-width:960px){
+  body{padding-bottom:0}
+  .bar{display:none}
+  .wrap{padding:0 40px}
+  .hero{grid-template-columns:auto minmax(0,380px);justify-content:space-between;align-items:end;gap:20px 56px;padding:16px 0 48px}
+  h1{font-size:min(7.25rem,9vw);white-space:nowrap}
+  .hero .l{gap:20px}
+  .lead{font-size:1.3125rem}
+  .hrs{display:none}
+  .can{border-top:2px solid #fff;padding-top:16px}
+  .can h2{font-size:1.3125rem}
+  .can li{margin-top:10px}
+  .sec{padding:64px 0}
+  .book{grid-template-columns:5fr 7fr;gap:64px}
+  .trip{grid-template-columns:1fr 170px}
+  .fares{padding:64px 0 72px}
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:0 64px}
+  .head+.head{display:grid}
+  #board{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,auto);grid-auto-flow:column;gap:0 64px}
+  .pair{grid-template-columns:1fr 1fr;gap:64px}
+  .send{grid-template-columns:auto 1fr;align-items:center;gap:20px}
+  .send .btn{width:auto;padding:0 36px}
+}
+@media (min-width:960px) and (min-height:720px){.trip{position:sticky;top:20px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.row{transition:none}.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#book-ride">Skip to booking</a>
+<p class="soon">Coming soon. Bookings open shortly.</p>
+<div class="band" id="top"><div class="wrap">
+  <header class="top">
+    <a class="brand" href="#top"><img src="../../../public/logo.png" alt="" width="56" height="56">Access Barbados</a>
+    <span class="open">Open Sunday to Friday, 7am to 7pm. Closed Saturday.</span>
+  </header>
+  <section class="hero">
+    <div class="l">
+      <h1>Call us.<br>We'll be there.</h1>
+      <p class="lead">Door-to-door rides across Barbados. Your driver folds your wheelchair into the trunk and waits until you are safely inside.</p>
+      <div class="acts">
+        <a class="btn call" href="tel:+12462414607">+1 (246) 241-4607</a>
+        <a class="btn line" href="https://wa.me/12462414607">WhatsApp</a>
+      </div>
+    </div>
+    <div class="can">
+      <h2>Can you take me? Yes, if</h2>
+      <ul>
+        <li>You can move to a car seat with help</li>
+        <li>Your wheelchair or walker folds</li>
+        <li>A caregiver rides with you</li>
+      </ul>
+    </div>
+    <p class="hrs">Open Sunday to Friday, 7am to 7pm. Closed Saturday.</p>
+  </section>
+</div></div>
+
+<main>
+<div class="wrap"><section class="sec" id="book-ride">
+  <h2>Where are you going?</h2>
+  <form class="book" id="book" novalidate>
+    <div class="trip">
+      <div class="in">
+        <div class="f pa"><label for="pickup">Pickup</label><input id="pickup" name="pickup" list="places" placeholder="Home or care home" autocomplete="off" data-v="text"><p class="err" id="pickup-err" hidden>Enter where we collect you.</p></div>
+        <div class="f pb"><label for="dropoff">Drop-off</label><input id="dropoff" name="dropoff" list="places" placeholder="Hospital, church, shop" autocomplete="off" data-v="text"><p class="err" id="dropoff-err" hidden>Enter where you are going.</p></div>
+        <datalist id="places"></datalist>
+        <fieldset><legend>Trip</legend>
+          <div class="seg"><label><input type="radio" name="trip" value="oneway" checked>One way</label><label><input type="radio" name="trip" value="return">Return</label></div>
+        </fieldset>
+      </div>
+      <div class="fare" aria-live="polite">
+        <div id="fareHas" hidden>
+          <p class="lab">Estimated fare</p>
+          <p class="num"><span id="fareAmt"></span><small>BBD</small></p>
+          <p id="fareWay"></p>
+        </div>
+        <p id="fareMsg"></p>
+      </div>
+      <div class="mapbox"><svg class="map" viewBox="0 0 300 380" role="img" aria-label="Map of Barbados with your pickup, A, and drop-off, B"></svg></div>
+      <p class="pay">We confirm your fare, then you pay first by CIBC transfer. No cash.</p>
+    </div>
+
+    <div class="who">
+      <div class="fields">
+      <div class="cols">
+        <div class="f"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" data-v="text"><p class="err" id="name-err" hidden>Enter your full name.</p></div>
+        <div class="f"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" data-v="text"><p class="err" id="phone-err" hidden>Enter a number we can call.</p></div>
+        <div class="f"><label for="date">Pickup date</label><input id="date" name="date" type="date" data-v="date" data-hint="date-h" aria-describedby="date-h"><p class="hint" id="date-h">Sunday to Friday.</p><p class="err" id="date-err" hidden>We're closed on Saturdays. Choose another day.</p></div>
+        <div class="f"><label for="time">Pickup time</label><input id="time" name="time" type="time" min="07:00" max="19:00" data-v="time" data-hint="time-h" aria-describedby="time-h"><p class="hint" id="time-h">Between 7am and 7pm.</p><p class="err" id="time-err" hidden>Choose a time from 7am to 7pm.</p></div>
+        <div class="f full" id="returnRow" hidden><label for="rtime">Return pickup time</label><input id="rtime" name="returnTime" type="time" min="07:00" max="19:00" data-v="time" data-hint="rtime-h" aria-describedby="rtime-h"><p class="hint" id="rtime-h">Same day, by 7pm.</p><p class="err" id="rtime-err" hidden>Choose a time from 7am to 7pm.</p></div>
+      </div>
+
+      <fieldset><legend>Please confirm <span class="opt">(all four are needed)</span></legend>
+        <div class="cks">
+          <label class="ck"><input type="checkbox" id="c1" name="canTransfer" data-v="tick"><span>The rider can get into a car seat with the caregiver's help.</span></label>
+          <p class="err" id="c1-err" hidden>Tick this to book.</p>
+          <label class="ck"><input type="checkbox" id="c2" name="aidFolds" data-v="tick"><span>Any wheelchair, walker or scooter folds and fits in a car trunk. <span class="hint">Bringing none? Tick this too.</span></span></label>
+          <p class="err" id="c2-err" hidden>Tick this to book.</p>
+          <label class="ck"><input type="checkbox" id="c3" name="caregiverRides" data-v="tick"><span>A caregiver rides along for the whole trip.</span></label>
+          <p class="err" id="c3-err" hidden>Tick this to book.</p>
+          <label class="ck"><input type="checkbox" id="c4" name="payFirst" data-v="tick"><span>I'll pay the fare first by CIBC transfer. No cash.</span></label>
+          <p class="err" id="c4-err" hidden>Tick this to book.</p>
+        </div>
+        <p class="note" id="tickNote" hidden>If one of these isn't possible, we're sorry, we can't take this trip. Not sure? <a class="inl" href="https://wa.me/12462414607">Message us on WhatsApp</a>.</p>
+      </fieldset>
+
+      <details class="more">
+        <summary><span>Add more details <span class="opt">(optional)</span></span></summary>
+        <div class="cols">
+          <div class="f"><label for="people">People riding, with the caregiver</label><input id="people" name="passengers" type="number" min="2" placeholder="2" inputmode="numeric" data-v="people"><p class="err" id="people-err" hidden>A caregiver rides too. Enter 2 or more.</p></div>
+          <div class="f"><label for="service">Service type</label><select id="service" name="service"><option value="">Choose a service</option><option>Medical appointment</option><option>Senior care home visit or pickup</option><option>Medication pickup and drop-off</option><option>Physiotherapy</option><option>Shopping</option><option>Church and worship</option><option>Family outing or day trip</option><option>Airport transfer</option><option>Cruise terminal pickup</option><option>Other</option></select></div>
+          <fieldset class="full"><legend>Mobility needs</legend>
+            <div class="cks needs">
+              <label class="ck"><input type="checkbox" name="needs" value="wheelchair">Wheelchair user</label>
+              <label class="ck"><input type="checkbox" name="needs" value="walker">Walker</label>
+              <label class="ck"><input type="checkbox" name="needs" value="cane">Cane</label>
+              <label class="ck"><input type="checkbox" name="needs" value="oxygen">Oxygen tank</label>
+              <label class="ck"><input type="checkbox" name="needs" value="extra-time">Extra boarding time</label>
+            </div>
+          </fieldset>
+          <div class="f full"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div>
+          <div class="f full"><label for="notes">Anything else?</label><textarea id="notes" name="notes"></textarea></div>
+        </div>
+      </details>
+
+      <p class="sum" id="errSum" role="alert" hidden></p>
+      <div class="send">
+        <button class="btn" type="submit">Request my ride</button>
+        <p class="hint">We'll call or WhatsApp to confirm the time and your fare.</p>
+      </div>
+      </div>
+      <div class="sent" id="sent" tabindex="-1" hidden>
+        <h3>Ride requested</h3>
+        <p>We'll call or WhatsApp to confirm your ride and your fare. Then you pay first by CIBC transfer. Need the ride today? Call us.</p>
+        <p class="hint">Mockup: nothing was sent.</p>
+        <button class="btn plain" type="button" id="again">Book another ride</button>
+      </div>
+    </div>
+  </form>
+</section></div>
+
+<section class="fares" id="fares"><div class="wrap">
+  <h2>What will it cost?</h2>
+  <p>By road to the Queen Elizabeth Hospital, in BBD. Press your parish to start a booking. Your exact fare depends on your address.</p>
+  <div class="cols2">
+    <div class="head" aria-hidden="true"><span>From</span><span>One way</span><span>Return</span></div>
+    <div class="head" aria-hidden="true"><span>From</span><span>One way</span><span>Return</span></div>
+    <div id="board"></div>
+  </div>
+  <button class="btn line moreb" type="button" id="boardMore" aria-expanded="false" aria-controls="board">Show all 11 parishes</button>
+</div></section>
+
+<div class="wrap">
+<div class="sec pair">
+  <section class="cant" id="how">
+    <h2>When can't you take me?</h2>
+    <ul>
+      <li>You need to stay in your wheelchair during the ride.</li>
+      <li>You need a ramp van, a stretcher, a hoist, or medical care on the way.</li>
+      <li>You would be travelling without a caregiver.</li>
+    </ul>
+    <p>We drive ordinary cars and SUVs, and our drivers do not lift riders. Not sure? <a class="inl" href="https://wa.me/12462414607">Message us on WhatsApp</a>.</p>
+  </section>
+  <section id="pay">
+    <h2>How do I pay?</h2>
+    <p>By CIBC transfer, before the ride. We send our bank details on WhatsApp once your ride is agreed. <span class="cash">No cash, ever.</span></p>
+    <details class="fold"><summary>Returns, waiting and cancelling</summary><dl class="terms">
+      <div><dt>Returns</dt><dd>Pay for both ways up front.</dd></div>
+      <div><dt>Bank details</dt><dd>They only ever come from the WhatsApp number on this page. If anyone asks you for cash, it is not our driver.</dd></div>
+      <div><dt>Waiting</dt><dd>The first 30 minutes are free. After that it is $20 BBD an hour, agreed with you before the ride.</dd></div>
+      <div><dt>Cancelling</dt><dd>24 hours or more before pickup: a full refund. Less than 24 hours: half back. Not there when we arrive: no refund.</dd></div>
+    </dl></details>
+  </section>
+</div>
+
+<section class="sec" id="contact" style="padding-top:0">
+  <h2>How do I reach you?</h2>
+  <a class="tel" href="tel:+12462414607">(246) 241-4607</a>
+  <p>Sunday to Friday, 7am to 7pm. Closed Saturday.</p>
+      <p style="margin-top:12px">We go anywhere on the island: the doctor, physio, shopping, church, the airport.</p>
+  <p>Need a prescription collected? Arrange it on WhatsApp, for a small fee.</p>
+  <div class="reach">
+    <a href="https://wa.me/12462414607">WhatsApp us</a>
+    <a href="mailto:bookings@accessbim.com">bookings@accessbim.com</a>
+  </div>
+</section>
+</div>
+</main>
+
+<footer><div class="wrap"><p>Bajan-owned, Barbadian-run. © 2026 Access Barbados, Bridgetown.</p></div></footer>
+
+<nav class="bar" aria-label="Quick actions"><a href="tel:+12462414607">Call</a><a href="https://wa.me/12462414607">WhatsApp</a><a href="#book-ride">Book</a></nav>
+
+<script>
+// Mockup stand-in for the live LocationIQ map and route lookup. No network calls.
+// Coast: geoBoundaries BRB ADM0 (CC BY), simplified. Road km to the QEH are the
+// provisional OSRM figures; the board and the calculator read the same table.
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const QEH = "Queen Elizabeth Hospital";
+  // parish, landmark, road km to the QEH, lat, lng
+  const ROWS = [
+    ["St. Michael", "Bridgetown, St. Michael", 1.6, 13.0975, -59.6165],
+    ["St. George", "St. George Parish Church", 8.7, 13.134, -59.555],
+    ["Christ Church", "Oistins, Christ Church", 9.7, 13.064, -59.543],
+    ["St. James", "Holetown, St. James", 13.0, 13.187, -59.638],
+    ["St. Thomas", "Welchman Hall, St. Thomas", 13.1, 13.187, -59.579],
+    ["St. Philip", "Six Cross Roads, St. Philip", 16.1, 13.118, -59.478],
+    ["St. John", "Four Roads, St. John", 17.5, 13.165, -59.495],
+    ["St. Joseph", "Bathsheba, St. Joseph", 18.7, 13.213, -59.523],
+    ["St. Peter", "Speightstown, St. Peter", 21.0, 13.251, -59.643],
+    ["St. Andrew", "Belleplaine, St. Andrew", 21.6, 13.247, -59.56],
+    ["St. Lucy", "St. Lucy Parish Church", 27.3, 13.297, -59.615]
+  ];
+  const KM = { "Warrens, St. Michael": 5.1 }, AT = { [QEH]: [13.095, -59.6064], "Warrens, St. Michael": [13.15, -59.613] };
+  for (const [, n, k, la, ln] of ROWS) { KM[n] = k; AT[n] = [la, ln]; }
+  const fareFor = km => Math.ceil(40 + 4.5 * km);
+  const same = (a, b) => a.trim().toLowerCase() == b.toLowerCase();
+  const known = (v, o) => Object.keys(o).find(n => same(v, n));
+  // One way fare for a pair, or null when this mock has no road distance for it.
+  const pairFare = (a, b) => { const k = same(a, QEH) ? known(b, KM) : same(b, QEH) ? known(a, KM) : 0; return k ? fareFor(KM[k]) : null; };
+
+  const NS = "http://www.w3.org/2000/svg", COAST = "M57.8 12.0L48.7 12.3L29.0 21.9L12.0 47.4L13.1 76.4L20.7 97.8L18.9 127.9L21.7 135.1L20.8 145.5L25.0 167.0L21.9 180.4L27.1 192.0L25.5 203.1L28.3 220.1L26.2 246.1L33.0 271.2L39.3 279.4L41.8 291.1L37.2 295.1L38.0 300.2L46.9 305.8L55.1 307.9L60.5 312.6L61.2 321.1L57.7 325.6L58.5 327.9L74.0 332.7L86.0 333.3L114.2 344.8L129.4 342.7L138.1 345.0L146.3 350.5L153.7 366.1L159.7 368.3L187.8 359.5L199.0 341.7L210.9 338.9L236.7 320.6L247.6 310.6L251.9 300.8L255.8 299.3L264.9 284.0L276.4 271.3L277.5 264.6L285.8 250.6L288.0 241.0L286.3 232.9L282.2 231.6L280.1 226.0L274.2 221.5L265.6 222.4L260.0 220.3L252.2 211.6L253.5 208.6L250.9 208.6L242.9 198.1L231.1 202.0L219.1 190.4L209.5 188.0L207.4 181.0L197.5 179.6L182.9 166.2L169.5 162.1L157.2 154.2L126.9 113.8L111.9 83.7L111.0 73.7L104.0 60.2L99.6 57.4L104.1 53.9L102.1 50.2L99.0 49.5L100.2 44.8L90.2 39.2L72.9 20.8Z";
+  const xy = ([la, ln]) => [12 + (ln + 59.65071) * 1198.1, 12 + (13.33457 - la) * 1230.57];
+  const el = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; return e; };
+  const maps = $$("svg.map").map(s => { s.append(el("path", { d: COAST, class: "isle" })); return s.appendChild(el("g", {})); });
+  const dl = $("#places"); [QEH, ...Object.keys(KM)].forEach(n => dl.append(new Option(n)));
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  const pick = $("#pickup"), drop = $("#dropoff"), form = $("#book");
+  const isReturn = () => $("[name=trip]:checked").value == "return";
+  const nice = { date: v => v ? new Date(v + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) : "To be agreed", time: v => { if (!v) return "To be agreed"; const [h, m] = v.split(":"); return (h % 12 || 12) + (m == "00" ? "" : ":" + m) + (h < 12 ? "am" : "pm"); } };
+  let fare = null;
+
+  function update() {
+    const from = pick.value.trim(), to = drop.value.trim(), a = AT[known(from, AT)], b = AT[known(to, AT)], ret = isReturn();
+    $("#returnRow").hidden = !ret;
+    for (const g of maps) {
+      g.replaceChildren();
+      if (a && b) { const [x1, y1] = xy(a), [x2, y2] = xy(b); g.append(el("path", { d: `M${x1} ${y1}Q${(x1 + x2) / 2 + (y2 - y1) * .18} ${(y1 + y2) / 2 - (x2 - x1) * .18} ${x2} ${y2}`, class: "rt" })); }
+      [a, b].forEach((p, i) => { if (!p) return; const [x, y] = xy(p); g.append(el("circle", { cx: x, cy: y, r: 17, class: "pin pin" + "AB"[i] }), el("text", { x, y: y + 6.5, "text-anchor": "middle", class: "pin-t pin-t" + "AB"[i] }, "AB"[i])); });
+    }
+    const one = from && to ? pairFare(from, to) : null;
+    fare = one && one * (ret ? 2 : 1);
+    $("#fareHas").hidden = !fare; $("#fareMsg").hidden = !!fare;
+    set("fareAmt", "$" + fare); set("fareWay", ret ? "There and back" : "One way");
+    set("fareMsg", from && to ? "We'll confirm this fare when we call." : "Enter both places to see your fare.");
+    set("slipFrom", from || "Not set yet"); set("slipTo", to || "Not set yet"); set("slipTrip", ret ? "Return" : "One way");
+    set("slipDate", nice.date($("#date").value)); set("slipTime", nice.time($("#time").value) + (ret && $("#rtime").value ? ", back at " + nice.time($("#rtime").value) : ""));
+    set("slipFare", fare ? "$" + fare + " BBD" : "We'll confirm when we call");
+  }
+  form.addEventListener("input", update);
+
+  // The fare board and the fares table are built from ROWS with the same fareFor().
+  const use = n => { pick.value = n; drop.value = QEH; update(); form.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); $("#name").focus({ preventScroll: true }); };
+  const board = $("#board"), table = $("#fareRows");
+  for (const [parish, place, km] of ROWS) {
+    const f = fareFor(km), from = place.split(",")[0];
+    if (board) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "row";
+      b.setAttribute("aria-label", `${parish}, from ${from}: $${f} one way, $${f * 2} return. Use this trip.`);
+      b.innerHTML = `<span class="par">${parish}<small>from ${from}</small></span><span class="amt">$${f}</span><span class="amt">$${f * 2}</span>`;
+      b.onclick = () => use(place); board.append(b);
+    }
+    if (table) table.insertAdjacentHTML("beforeend", `<tr><th scope="row">${parish}<small>from ${from}</small></th><td>$${f}</td><td>$${f * 2}</td></tr>`);
+  }
+  const more = $("#boardMore");
+  if (more) more.onclick = () => { const open = board.classList.toggle("all"); more.setAttribute("aria-expanded", open); more.firstChild.textContent = open ? "Show fewer parishes" : "Show all 11 parishes"; };
+
+  // Checks. ponytail: one rule per field kind; the real ones live in lib/booking-rules.ts.
+  const RULE = {
+    text: f => !f.value.trim(),
+    date: f => f.value && new Date(f.value + "T12:00").getDay() == 6,
+    time: f => !f.closest("[hidden]") && f.value && (f.value < "07:00" || f.value > "19:00"),
+    people: f => f.value !== "" && +f.value < 2,
+    tick: f => !f.checked
+  };
+  const fields = $$("#book [data-v]");
+  const check = f => {
+    const bad = !!RULE[f.dataset.v](f), err = document.getElementById(f.id + "-err"), hint = f.dataset.hint || "";
+    err.hidden = !bad; f.setAttribute("aria-invalid", bad);
+    const d = (hint + (bad ? " " + err.id : "")).trim(); d ? f.setAttribute("aria-describedby", d) : f.removeAttribute("aria-describedby");
+    return bad;
+  };
+  fields.forEach(f => f.addEventListener("input", () => { if (f.getAttribute("aria-invalid") == "true") check(f); }));
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const bad = fields.filter(check), n = bad.length, sum = $("#errSum");
+    $("#tickNote").hidden = !bad.some(f => f.dataset.v == "tick");
+    sum.hidden = !n; sum.textContent = n == 1 ? "One thing to fix. It is marked above." : n + " things to fix. They are marked above.";
+    if (n) return bad[0].focus();
+    update();
+    const share = $("#share");
+    if (share) share.href = "https://wa.me/?text=" + encodeURIComponent(`Access Barbados ride requested\nFrom: ${pick.value}\nTo: ${drop.value}\n${$("#slipDate").textContent}, ${$("#slipTime").textContent}\nFare: ${$("#slipFare").textContent}. Paid first by CIBC transfer, no cash.\nAccess Barbados +1 (246) 241-4607`);
+    form.classList.add("done"); const t = $("#sent"); t.hidden = false; t.focus();
+  });
+  $("#again").onclick = () => { form.reset(); form.classList.remove("done"); $("#sent").hidden = true; update(); pick.focus(); };
+  update();
+})();
+</script>
+</body>
+</html>

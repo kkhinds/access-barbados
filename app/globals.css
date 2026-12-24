@@ -1,192 +1,131 @@
 @import "tailwindcss";
 
-@custom-variant dark (@media (prefers-color-scheme: dark));
-
+/* Access Barbados brand: navy #0B1D3A, blue #1166CC, light blue #2FB1FF, gold #FFC20E.
+   Gold marks the three things to act on: the phone number, the fare, the request button.
+   Dark follows the device. */
 @theme {
-  /* Palette follows the Access Barbados brand guide:
-       #0B1D3A navy · #1166CC blue · #2FB1FF light blue · #FFC20E gold · #6B7280 gray
-     The brand gray is Tailwind's own gray-500, so it needs no token here.
-     Every value below carries the contrast ratio it was chosen for. */
-
-  /* The page ground. Deliberately a soft blue rather than white: large white
-     fields glare and wash out for low-vision readers, and a tinted ground
-     makes the white cards read as distinct surfaces. Navy body text still
-     measures 13.9:1 here, well past AAA. */
-  --color-page: #e2ebf6;
-
-  /* Cool near-whites. Card borders and dividers, and light text on navy. */
-  --color-mist-50: #f4f7fb;
-  --color-mist-100: #e4ebf5; /* on navy-900 ~14:1 */
-  --color-mist-200: #cdd9ea;
-  --color-mist-300: #a9bcd6;
-  --color-mist-400: #8aa1c2;
-
-  /* Neutral scale, navy-tinted. Doubles as the dark-mode surface ramp. */
-  --color-navy-300: #c3d0e2; /* on dark bg only */
-  --color-navy-400: #93a6c0; /* on dark bg only */
-  --color-navy-500: #47608a; /* borders, decorative */
-  --color-navy-600: #2f4671; /* meta / labels — 8.7:1 on mist-50 */
-  --color-navy-700: #1e3358; /* secondary body — 11.7:1 on mist-50 */
-  --color-navy-800: #142744; /* headings / strong text, dark card surface */
-  --color-navy-900: #0b1d3a; /* brand navy — body text on light, deepest surface */
-
-  /* Brand blue. 700 is the exact brand value and carries every primary action. */
-  --color-brand-50: #eef5ff;
-  --color-brand-100: #d9e8ff;
-  --color-brand-200: #aecfff;
-  --color-brand-300: #6fadff; /* dark-mode link/accent on navy */
-  --color-brand-400: #3d8bf0;
-  --color-brand-500: #2b7ae8;
-  --color-brand-600: #1a6fd8;
-  --color-brand-700: #1166cc; /* brand blue — button bg, 5.5:1 with white */
-  --color-brand-800: #0d51a4; /* hover, and link text on light — 7.7:1 */
-  --color-brand-900: #0a3f7e;
-
-  /* Brand light blue. Reads only on navy: 2.4:1 on white, so never a light-mode text color. */
-  --color-sky-100: #d6efff;
-  --color-sky-300: #7fcbff;
-  --color-sky-500: #2fb1ff; /* brand light blue — 7.1:1 on navy-900 */
-  --color-sky-700: #0e8fe0;
-
-  /* Brand gold. The sun in the mark. Pairs with navy text at 10.4:1, never with white. */
-  --color-gold-100: #fff4d1;
-  --color-gold-200: #ffe49a;
-  --color-gold-400: #ffc20e; /* brand gold */
+  --color-navy-900: #0b1d3a;
+  --color-gold-400: #ffc20e;
   --color-gold-500: #e8ae00;
-  --color-gold-700: #8a6800; /* gold-toned text on light — 5.6:1 */
+  --color-brand-700: #1166cc;
+  --color-sky-500: #2fb1ff;
 
-  /* Errors only. The brand has no red, and error states are functional, not brand. */
-  --color-alert-50: #fdecea;
-  --color-alert-200: #f7bdb6;
-  --color-alert-300: #ff9d8b; /* on navy-800 ~7.4:1 */
-  --color-alert-400: #f4695a;
-  --color-alert-600: #c0261a; /* 5.9:1 on white */
-  --color-alert-700: #b32317; /* 6.6:1 on white */
-  --color-alert-800: #8f1c12;
+  /* On navy, in both themes. */
+  --color-navy-300: #c9d6ea; /* second text */
+  --color-navy-500: #3b4f73; /* rules */
+  --color-navy-700: #1b3157; /* hover */
 
-  --color-whatsapp-50: #dcf8c6; /* soft tint, icon-circle background */
-  --color-whatsapp-500: #25d366; /* primary brand green — icons + accents */
-  --color-whatsapp-700: #0e7a6e; /* darker brand green — button bg, 5.2:1 with white text */
-  --color-whatsapp-900: #075e54; /* deep teal — icons on light tint, AAA */
-
-  /* Montserrat throughout, per the brand guide. */
-  --font-sans:
-    Montserrat, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
-    Helvetica, Arial, sans-serif;
-  --font-display: Montserrat, ui-sans-serif, system-ui, sans-serif;
-
-  --shadow-soft: 0 10px 30px -12px rgba(11, 29, 58, 0.22);
-  --shadow-card: 0 8px 24px -10px rgba(11, 29, 58, 0.18);
-
-  --radius-xl2: 1.25rem;
+  --color-page: #ffffff;
+  --color-ink: #0b1d3a;
+  --color-mute: #4f6285;
+  --color-band: #0b1d3a;
+  --color-rule: #d0daea;
+  --color-tint: #eef4fc;
+  --color-link: #0f5bb8;
+  --color-route: var(--color-brand-700);
+  --color-focus: var(--color-brand-700);
+  --color-error: #b3261e;
 }
 
-@layer base {
-  /* v4 gives buttons the default cursor; keep v3's pointer. */
-  button:not(:disabled) {
-    cursor: pointer;
-  }
+@theme inline {
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
 }
 
-@utility container-page {
-  @apply mx-auto max-w-6xl px-4 sm:px-6 lg:px-8;
-}
-
-@utility btn {
-  /* Focus comes from the global 3px :focus-visible outline. A Tailwind ring
-     here would paint its default blue on top of it. */
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 sm:px-6 py-3 text-base font-semibold transition-all duration-200;
-  min-height: 48px;
-}
-
-@utility btn-primary {
-  /* brand-700 (#1166CC) with white: 5.5:1. Dark: brand light blue on navy, 7.1:1 */
-  @apply btn bg-brand-700 text-white shadow-soft hover:bg-brand-800 active:translate-y-px
-      dark:bg-sky-500 dark:text-navy-900 dark:hover:bg-sky-300;
-}
-
-@utility btn-secondary {
-  /* brand-800 text on white: 7.7:1. Dark: mist-100 text on navy-800 ~13:1 */
-  @apply btn bg-white text-brand-800 border-2 border-brand-700 hover:bg-brand-50
-      dark:bg-navy-800 dark:text-mist-100 dark:border-sky-500 dark:hover:bg-navy-700;
-}
-
-@utility btn-whatsapp {
-  /* whatsapp-700 on white text: 5.2:1, passes AA at this 18px/600 size. */
-  @apply btn bg-whatsapp-700 text-white shadow-soft hover:bg-whatsapp-900 active:translate-y-px
-      dark:bg-whatsapp-500 dark:text-navy-900 dark:hover:bg-whatsapp-700 dark:hover:text-white;
-}
-
-@utility section {
-  @apply py-14 sm:py-20 lg:py-24;
-}
-
-@utility eyebrow {
-  /* brand-800 on light 7.2:1, sky-500 on navy 7.1:1 */
-  @apply inline-block text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-brand-800
-      dark:text-sky-500;
-}
-
-@utility h-display {
-  @apply font-display text-[1.75rem] leading-[1.15] sm:text-4xl/10 lg:text-5xl/none font-bold tracking-tight text-balance text-navy-900
-      dark:text-mist-100;
-}
-
-@utility card {
-  /* White card on the tinted ground. The border is mist-200 rather than mist-100
-     so the card edge stays findable against the blue page. */
-  @apply bg-white rounded-xl2 shadow-card p-5 sm:p-7 lg:p-8 border border-mist-200
-      dark:bg-navy-800 dark:border-navy-700 dark:shadow-none;
-}
-
-@utility field-label {
-  @apply block text-base font-semibold text-navy-900 mb-2
-      dark:text-mist-100;
-}
-
-@utility field-input {
-  /* 2px border for visibility. Dark: navy-900 surface with mist text */
-  @apply block w-full rounded-xl border-2 border-navy-600/40 bg-white px-4 py-3 text-base text-navy-900 placeholder:text-navy-600 shadow-xs transition focus:border-brand-700 focus:outline-hidden focus:ring-2 focus:ring-brand-700/40
-      dark:bg-navy-900 dark:border-navy-700 dark:text-mist-100 dark:placeholder:text-navy-400 dark:focus:border-sky-500 dark:focus:ring-sky-500/30;
-  min-height: 48px;
-
-  &:disabled {
-    @apply bg-page text-navy-600 cursor-not-allowed
-      dark:bg-navy-800 dark:text-navy-400;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-page: #071325;
+    --color-ink: #f2f6fc;
+    --color-mute: #a3b4ce;
+    --color-band: #0e2244;
+    --color-rule: #2a4067;
+    --color-tint: #102748;
+    --color-link: #7cc9ff;
+    --color-route: var(--color-sky-500);
+    --color-focus: var(--color-gold-400);
+    --color-error: #ffb4a9;
   }
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    /* Header.tsx measures the real sticky header and writes --header-h.
-       The fallback covers first paint and the no-JS case. */
-    scroll-padding-top: calc(var(--header-h, 8rem) + 1rem);
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-    /* 17px base — better for low-vision and older users; respects browser zoom */
-    font-size: 17px;
+    /* Keep a focused field clear of the phone bar. */
+    scroll-padding-bottom: 90px;
   }
-
-  @media (min-width: 1024px) {
-    html {
-      font-size: 18px;
-    }
-  }
-
   body {
-    @apply bg-page text-navy-900 antialiased dark:bg-navy-900 dark:text-mist-100;
-    line-height: 1.65;
-    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--color-page);
+    color: var(--color-ink);
+    font: 400 1.1875rem/1.5 var(--font-sans);
+    font-variant-numeric: lining-nums;
+    padding-bottom: calc(66px + env(safe-area-inset-bottom));
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 0.95;
+  }
+  a {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  section {
+    scroll-margin-top: 12px;
   }
 
-  @media (max-width: 767px) {
-    body {
-      padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
-    }
+  label,
+  legend {
+    font-weight: 600;
+  }
+  input:not([type="radio"], [type="checkbox"]),
+  select,
+  textarea {
+    color: var(--color-ink);
+    background: var(--color-page);
+    border: 2px solid var(--color-ink);
+    border-radius: 4px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 10px 12px;
+    width: 100%;
+  }
+  textarea {
+    min-height: 112px;
+  }
+  ::placeholder {
+    color: var(--color-mute);
+  }
+  input:not([type="radio"], [type="checkbox"]):hover,
+  select:hover,
+  textarea:hover {
+    background: var(--color-tint);
+  }
+  input[aria-invalid="true"]:not([type="checkbox"]) {
+    border-color: var(--color-error);
+    border-width: 3px;
   }
 
-  /* Respect users who prefer reduced motion (vestibular disorders, migraines, etc.) */
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  ::-webkit-calendar-picker-indicator:focus-visible {
+    outline: 3px solid var(--color-focus);
+  }
+  .on-navy :focus-visible {
+    outline-color: var(--color-gold-400);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -194,83 +133,976 @@
     *,
     *::before,
     *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
     }
   }
+}
 
-  button,
-  a {
-    -webkit-tap-highlight-color: transparent;
+@layer components {
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 16px;
   }
-
-  /* High-contrast 3px focus ring with offset, visible on every background */
-  :focus-visible {
-    outline: 3px solid #1166cc;
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-
-  /* On navy, the brand gold is the only ring that stays loud */
-  .on-dark :focus-visible,
-  footer :focus-visible {
-    outline-color: #ffc20e;
-  }
-
-  /* OS dark mode: gold ring everywhere */
-  @media (prefers-color-scheme: dark) {
-    :focus-visible {
-      outline-color: #ffc20e;
-    }
-  }
-
-  ::selection {
-    @apply bg-brand-100 text-navy-900;
-  }
-
-  /* Prevent iOS Safari from auto-zooming on input focus (needs >=16px) */
-  input,
-  textarea,
-  select {
-    font-size: 16px;
-  }
-
-  /* Skip-to-content link: visually hidden until focused */
   .skip-link {
     position: absolute;
-    left: 0.5rem;
-    top: 0.5rem;
-    transform: translateY(calc(-100% - 1rem));
-    z-index: 100;
-    background: #0d51a4;
-    color: white;
-    padding: 0.75rem 1.25rem;
-    border-radius: 0.5rem;
+    left: 8px;
+    top: -80px;
+    z-index: 9;
+    background: var(--color-navy-900);
+    color: #fff;
     font-weight: 600;
-    transition: transform 0.15s ease-in-out;
+    padding: 12px 16px;
+    border-radius: 4px;
   }
   .skip-link:focus {
-    transform: none;
-  }
-  @media (prefers-color-scheme: dark) {
-    .skip-link {
-      background: #ffc20e;
-      color: #0b1d3a;
-    }
+    top: 8px;
+    outline-color: #fff;
+    outline-offset: -6px;
   }
 
-  /* Honor Windows High Contrast Mode / forced colors */
-  @media (forced-colors: active) {
-    .btn,
-    .btn-primary,
-    .btn-secondary,
-    .btn-whatsapp {
-      border: 1px solid CanvasText;
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60px;
+    padding: 0 20px;
+    border: 2px solid var(--color-navy-900);
+    border-radius: 4px;
+    background: var(--color-gold-400);
+    color: var(--color-navy-900);
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: center;
+    text-decoration: none;
+    transition:
+      background-color 0.12s,
+      transform 0.08s;
+  }
+  .btn:hover {
+    background: var(--color-gold-500);
+  }
+  .btn:active {
+    transform: translateY(2px);
+  }
+  .btn:disabled {
+    background: var(--color-rule);
+    color: var(--color-ink);
+    cursor: progress;
+  }
+  .btn-call {
+    font: 700 1.75rem/1 var(--font-display);
+    white-space: nowrap;
+    padding: 0 12px;
+  }
+  .btn-line {
+    background: transparent;
+    color: #fff;
+    border-color: #fff;
+  }
+  .btn-line:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+  .btn-plain {
+    background: var(--color-page);
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+  .btn-plain:hover {
+    background: var(--color-tint);
+  }
+
+  /* The top */
+  .soon {
+    background: var(--color-gold-400);
+    color: var(--color-navy-900);
+    text-align: center;
+    padding: 7px 16px;
+    font-weight: 600;
+    font-size: 1.125rem;
+    line-height: 1.35;
+  }
+  .band {
+    background: var(--color-band);
+    color: #fff;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font: 600 1.5rem/1 var(--font-display);
+  }
+  .brand img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fff;
+  }
+  .hours-top {
+    display: none;
+    font-size: 1.125rem;
+    text-align: right;
+  }
+  .hours-top,
+  .hours-low {
+    color: var(--color-navy-300);
+  }
+  .hours-top a,
+  .hours-low a {
+    color: #fff;
+  }
+  .hero {
+    padding: 12px 0 28px;
+    display: grid;
+    gap: 18px;
+  }
+  .hero-main {
+    display: grid;
+    gap: 16px;
+  }
+  h1 {
+    font-size: clamp(3.75rem, 16.5vw, 4.5rem);
+    letter-spacing: -0.01em;
+    line-height: 0.88;
+  }
+  .lead {
+    max-width: 34ch;
+    color: #e3eaf5;
+    line-height: 1.4;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+  .can {
+    --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3.5 10.5l4.5 4.5 8.5-10' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .cant {
+    --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.5 4.5l11 11m0-11l-11 11' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  .can h2 {
+    font: 600 1.1875rem/1.3 var(--font-sans);
+    color: var(--color-gold-400);
+  }
+  .can li,
+  .cant li {
+    position: relative;
+    line-height: 1.35;
+  }
+  .can li {
+    padding-left: 32px;
+    margin-top: 6px;
+  }
+  .can li::before,
+  .cant li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.18em;
+    width: 22px;
+    height: 22px;
+    background: var(--color-gold-400);
+    mask: var(--mark) center / contain no-repeat;
+  }
+
+  /* Sections */
+  .sec {
+    padding-top: 36px;
+    padding-bottom: 36px;
+  }
+  .sec h2,
+  .fares h2 {
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    margin-bottom: 20px;
+  }
+  .sec p {
+    max-width: 60ch;
+  }
+  .inline-link {
+    display: inline-block;
+    padding: 12px 0;
+    margin: -12px 0;
+  }
+
+  /* The trip card */
+  .book {
+    display: grid;
+    gap: 28px;
+  }
+  .trip-card {
+    display: grid;
+    grid-template-columns: 1fr 116px;
+    align-self: start;
+    border: 2px solid var(--color-ink);
+    border-radius: 6px;
+  }
+  .trip-in {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 16px;
+    padding: 14px 16px 18px;
+  }
+  .field {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    position: relative;
+  }
+  .hint {
+    font-size: 1.125rem;
+    color: var(--color-mute);
+    line-height: 1.35;
+  }
+  .optional {
+    font-weight: 400;
+    color: var(--color-mute);
+  }
+  .err {
+    color: var(--color-error);
+    font-weight: 600;
+    font-size: 1.125rem;
+    line-height: 1.35;
+  }
+  .suggestions {
+    position: absolute;
+    /* Under the label and the field, over any message. */
+    top: calc(1.5em + 66px);
+    left: 0;
+    right: 0;
+    z-index: 4;
+    max-height: 18rem;
+    overflow: auto;
+    border: 2px solid var(--color-ink);
+    border-radius: 4px;
+    background: var(--color-page);
+  }
+  .suggestions li {
+    min-height: 48px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--color-rule);
+    line-height: 1.3;
+    cursor: pointer;
+  }
+  .suggestions li:last-child {
+    border-bottom: 0;
+  }
+  .suggestions strong {
+    display: block;
+    font-weight: 600;
+  }
+  .suggestions [aria-selected="true"] {
+    background: var(--color-tint);
+    box-shadow: inset 5px 0 var(--color-ink);
+  }
+
+  /* The route: pickup A to drop-off B, drawn on the card's own edge so it costs the fields no width. */
+  .stop-a,
+  .stop-b {
+    position: relative;
+  }
+  .stop-a::before,
+  .stop-b::before {
+    content: "A";
+    content: "A" / "";
+    position: absolute;
+    z-index: 1;
+    left: -31px;
+    top: 48px;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--color-navy-900);
+    border-radius: 50%;
+    background: var(--color-gold-400);
+    color: var(--color-navy-900);
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .stop-b::before {
+    content: "B";
+    content: "B" / "";
+    background: var(--color-navy-900);
+    color: #fff;
+    border-color: #fff;
+  }
+  .stop-a::after,
+  .stop-b::after {
+    content: "";
+    position: absolute;
+    left: -19px;
+    width: 4px;
+    background: var(--color-route);
+  }
+  .stop-a::after {
+    top: 62px;
+    bottom: -16px;
+  }
+  .stop-b::after {
+    top: 0;
+    height: 62px;
+  }
+
+  .segments {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 6px;
+    border: 2px solid var(--color-ink);
+    border-radius: 4px;
+  }
+  .segments label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 56px;
+    cursor: pointer;
+  }
+  .segments label + label {
+    border-left: 2px solid var(--color-ink);
+  }
+  .segments input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .segments label:hover {
+    background: var(--color-tint);
+  }
+  .segments label:has(:checked) {
+    background: var(--color-ink);
+    color: var(--color-page);
+  }
+  .segments label:has(:checked)::before {
+    content: "";
+    width: 18px;
+    height: 10px;
+    border-left: 3px solid;
+    border-bottom: 3px solid;
+    transform: rotate(-45deg) translate(2px, -3px);
+  }
+  .segments label:has(:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+    z-index: 1;
+  }
+
+  .fare-slab,
+  .map-box {
+    background: var(--color-gold-400);
+    color: var(--color-navy-900);
+    border-top: 2px solid var(--color-ink);
+  }
+  .fare-slab {
+    display: grid;
+    align-content: center;
+    padding: 14px 12px 14px 16px;
+  }
+  .fare-label {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .fare-figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    margin-top: 4px;
+    font: 700 4rem/0.9 var(--font-display);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .fare-figure small {
+    font: 600 1.125rem var(--font-sans);
+  }
+  /* The island's outline is the button that loads the map. */
+  .map-box {
+    border-bottom-right-radius: 4px;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 6px;
+    padding: 10px 10px 10px 4px;
+    font-weight: 600;
+    font-size: 1.125rem;
+    line-height: 1.1;
+  }
+  .map-box > svg {
+    width: auto;
+    height: 88px;
+    overflow: visible;
+    fill: #fff;
+    stroke: var(--color-navy-900);
+    stroke-width: 4;
+    stroke-linejoin: round;
+  }
+  button.map-box {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    text-wrap: balance;
+  }
+  button.map-box:hover {
+    background: var(--color-gold-500);
+  }
+  button.map-box:focus-visible {
+    outline-color: var(--color-navy-900);
+    outline-offset: -6px;
+  }
+  .with-map .fare-slab {
+    grid-column: 1 / -1;
+    padding-right: 16px;
+  }
+  .with-map .map-box {
+    grid-column: 1 / -1;
+    display: block;
+    /* Chrome applies justify-items to block layout too, and would shrink the map to nothing. */
+    place-items: normal;
+    border-top: 0;
+    border-radius: 0 0 4px 4px;
+    padding: 0 10px 10px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  #map-hint {
+    padding: 0 6px 10px;
+  }
+  #map-hint:empty {
+    display: none;
+  }
+  /* isolate: Leaflet's panes use z-index 400+; keep them under the phone bar and the suggestions. */
+  .map-frame {
+    isolation: isolate;
+    height: 240px;
+    border: 2px solid var(--color-navy-900);
+  }
+
+  /* The form */
+  .fields,
+  .cols {
+    display: grid;
+    gap: 20px;
+    align-content: start;
+  }
+  .cols > * {
+    min-width: 0;
+  }
+  .ticks {
+    display: grid;
+    margin-top: 6px;
+    border-top: 2px solid var(--color-ink);
+  }
+  .tick {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    min-height: 56px;
+    padding: 14px 8px 14px 6px;
+    border-bottom: 1px solid var(--color-rule);
+    font-weight: 400;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+  .tick:hover {
+    background: var(--color-tint);
+  }
+  .tick:has(:checked) {
+    font-weight: 500;
+  }
+  .tick:has([aria-invalid="true"]) {
+    outline: 3px solid var(--color-error);
+    outline-offset: -3px;
+  }
+  .tick .hint {
+    display: block;
+  }
+  .ticks .err {
+    padding: 6px 6px 10px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .ticks-note {
+    margin-top: 10px;
+  }
+  input[type="checkbox"] {
+    appearance: none;
+    flex: none;
+    display: grid;
+    place-content: center;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--color-ink);
+    border-radius: 4px;
+    background: var(--color-page);
+    cursor: pointer;
+  }
+  input[type="checkbox"]:checked {
+    background: var(--color-ink);
+  }
+  input[type="checkbox"]:checked::after {
+    content: "";
+    width: 15px;
+    height: 8px;
+    border-left: 3px solid var(--color-page);
+    border-bottom: 3px solid var(--color-page);
+    transform: rotate(-45deg) translate(1px, -2px);
+  }
+
+  .fold > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 0 6px;
+    border-top: 2px solid var(--color-ink);
+    border-bottom: 2px solid var(--color-ink);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+  .fold > summary::-webkit-details-marker {
+    display: none;
+  }
+  .fold > summary::after {
+    content: "+";
+    content: "+" / "";
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+  .fold[open] > summary::after {
+    content: "\2212";
+    content: "\2212" / "";
+  }
+  .fold > summary:hover {
+    background: var(--color-tint);
+  }
+  .fold > .cols {
+    padding: 20px 0 8px;
+  }
+  .summary {
+    color: var(--color-error);
+    font-weight: 600;
+  }
+  .send {
+    display: grid;
+    gap: 12px;
+  }
+  .send .btn {
+    width: 100%;
+    min-height: 68px;
+    font-size: 1.3125rem;
+  }
+
+  /* The ticket: the trip card's edge, slab and rules, after a send. */
+  .ticket {
+    align-self: start;
+    border: 2px solid var(--color-ink);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .ticket-head {
+    background: var(--color-navy-900);
+    color: #fff;
+    padding: 14px 16px 16px;
+  }
+  .ticket-head p {
+    font-weight: 600;
+    color: var(--color-navy-300);
+  }
+  .ticket-head h3 {
+    font-size: 2.5rem;
+    line-height: 1;
+    width: fit-content;
+  }
+  .ticket .fare-slab {
+    border-top: 3px dashed var(--color-navy-900);
+    padding: 14px 16px;
+  }
+  .ticket dl {
+    padding: 0 16px;
+    border-top: 2px solid var(--color-ink);
+  }
+  .ticket dl div {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-rule);
+    line-height: 1.35;
+  }
+  .ticket dt {
+    color: var(--color-mute);
+  }
+  .ticket dd {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .ticket-foot {
+    display: grid;
+    gap: 12px;
+    padding: 14px 16px 16px;
+  }
+  .cash {
+    font-weight: 600;
+    background: var(--color-gold-400);
+    color: var(--color-navy-900);
+    padding: 0 6px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  /* The parish fare board */
+  .fares {
+    background: var(--color-band);
+    color: #fff;
+    padding: 40px 0 44px;
+  }
+  .fares p {
+    color: #d5dfee;
+    max-width: 52ch;
+  }
+  .board-cols {
+    margin-top: 20px;
+  }
+  .board-head,
+  .board-row {
+    display: grid;
+    grid-template-columns: 1fr 4.75rem 5.25rem;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    text-align: right;
+  }
+  .board-head {
+    padding: 0 8px 8px;
+    border-bottom: 2px solid #fff;
+    color: var(--color-navy-300);
+    font-weight: 600;
+  }
+  .board-head + .board-head {
+    display: none;
+  }
+  .board-head span:first-child,
+  .parish {
+    text-align: left;
+  }
+  .board-row {
+    min-height: 66px;
+    padding: 8px;
+    border-bottom: 1px solid var(--color-navy-500);
+    transition: background-color 0.12s;
+  }
+  .board-row:hover {
+    background: var(--color-navy-700);
+  }
+  .board-row:active {
+    background: var(--color-navy-500);
+  }
+  .parish {
+    font: 600 1.625rem/1.05 var(--font-display);
+  }
+  .parish small {
+    display: block;
+    margin-top: 2px;
+    font: 400 1.125rem/1.25 var(--font-sans);
+    color: var(--color-navy-300);
+  }
+  .amount {
+    font: 700 2rem/1 var(--font-display);
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--color-gold-400);
+  }
+  .board-more {
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  /* The three answers */
+  .pair {
+    display: grid;
+    gap: 36px;
+  }
+  .cant li {
+    padding: 12px 0 12px 34px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .cant li:first-child {
+    border-top: 2px solid var(--color-ink);
+  }
+  .cant li::before {
+    background: var(--color-error);
+    top: 14px;
+  }
+  .cant p,
+  .pair .fold {
+    margin-top: 16px;
+  }
+  .pair dl div {
+    padding: 12px 6px;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .pair dt {
+    font-weight: 600;
+  }
+  .reach {
+    padding-top: 0;
+  }
+  .reach p + p {
+    margin-top: 12px;
+  }
+  .tel {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 4px 0;
+    font: 700 clamp(3rem, 14vw, 6rem) / 0.9 var(--font-display);
+    font-variant-numeric: tabular-nums lining-nums;
+    white-space: nowrap;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .tel:hover {
+    text-decoration: underline 6px var(--color-gold-400);
+  }
+  .reach-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 32px;
+    margin-top: 8px;
+  }
+  .reach-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    font-weight: 600;
+  }
+  footer {
+    background: var(--color-band);
+    color: var(--color-navy-300);
+    padding: 24px 0 28px;
+    font-size: 1.125rem;
+  }
+  footer a {
+    color: inherit;
+  }
+
+  /* The phone bar */
+  .bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--color-navy-900);
+    border-top: 2px solid #fff;
+  }
+  .bar a {
+    display: grid;
+    place-items: center;
+    min-height: 64px;
+    border-left: 1px solid var(--color-navy-500);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .bar a:first-child {
+    border-left: 0;
+  }
+  .bar a:last-child {
+    background: var(--color-gold-400);
+    color: var(--color-navy-900);
+  }
+  .bar a:focus-visible {
+    outline-offset: -6px;
+  }
+  .bar a:last-child:focus-visible {
+    outline-color: var(--color-navy-900);
+  }
+
+  @media (max-width: 359px) {
+    input:not([type="radio"], [type="checkbox"]) {
+      padding: 10px 8px;
     }
-    :focus-visible {
-      outline: 3px solid Highlight;
+    .trip-card {
+      grid-template-columns: 1fr 96px;
+    }
+    .trip-in {
+      padding: 14px 12px 18px;
+    }
+    .stop-a::before,
+    .stop-b::before {
+      left: -27px;
+    }
+    .stop-a::after,
+    .stop-b::after {
+      left: -15px;
+    }
+    .actions {
+      grid-template-columns: 1fr;
+    }
+    .fare-figure {
+      font-size: 3.25rem;
+    }
+    .board-head,
+    .board-row {
+      grid-template-columns: 1fr 4.25rem 4.75rem;
+      gap: 4px;
+      padding-left: 4px;
+      padding-right: 4px;
+    }
+  }
+  @media (max-width: 639px) {
+    .board:not(.all) .board-row:nth-child(n + 5) {
+      display: none;
+    }
+  }
+  @media (min-width: 640px) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+    }
+    .full {
+      grid-column: 1 / -1;
+    }
+    .needs {
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 16px;
+    }
+    .hours-top {
+      display: block;
+    }
+    .hours-low {
+      display: none;
+    }
+    .actions {
+      grid-template-columns: auto auto;
+      justify-content: start;
+    }
+    .btn-call {
+      padding: 0 24px;
+      font-size: 2rem;
+    }
+    .board-more {
+      display: none;
+    }
+  }
+  @media (min-width: 960px) {
+    html {
+      scroll-padding-bottom: 20px;
+    }
+    body {
+      padding-bottom: 0;
+    }
+    .bar {
+      display: none;
+    }
+    .wrap {
+      padding-left: 40px;
+      padding-right: 40px;
+    }
+    .hero {
+      grid-template-columns: auto minmax(0, 380px);
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px 56px;
+      padding: 16px 0 48px;
+    }
+    h1 {
+      font-size: min(7.25rem, 9vw);
+      white-space: nowrap;
+    }
+    .hero-main {
+      gap: 20px;
+    }
+    .lead {
+      font-size: 1.3125rem;
+    }
+    .can {
+      border-top: 2px solid #fff;
+      padding-top: 16px;
+    }
+    .can h2 {
+      font-size: 1.3125rem;
+    }
+    .can li {
+      margin-top: 10px;
+    }
+    .sec {
+      padding-top: 64px;
+      padding-bottom: 64px;
+    }
+    .reach {
+      padding-top: 0;
+    }
+    .book {
+      grid-template-columns: 5fr 7fr;
+      gap: 64px;
+    }
+    .trip-card {
+      grid-template-columns: 1fr 170px;
+    }
+    .map-box > svg {
+      height: 150px;
+    }
+    .map-frame {
+      height: 280px;
+    }
+    .fares {
+      padding: 64px 0 72px;
+    }
+    .board-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 64px;
+    }
+    .board-head + .board-head {
+      display: grid;
+    }
+    .board {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(6, auto);
+      grid-auto-flow: column;
+      gap: 0 64px;
+    }
+    .pair {
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+    }
+    .send {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 20px;
+    }
+    .send .btn {
+      width: auto;
+      padding: 0 36px;
+    }
+  }
+  /* The card stays beside the form where all of it fits on the screen. */
+  @media (min-width: 960px) and (min-height: 720px) {
+    .trip-card:not(.with-map) {
+      position: sticky;
+      top: 20px;
+    }
+  }
+  @media (min-width: 960px) and (min-height: 1000px) {
+    .trip-card.with-map {
+      position: sticky;
+      top: 20px;
     }
   }
 }
@@ -279,19 +1111,19 @@
    specific than leaflet.css, because that sheet loads later with the map. */
 .fare-map.leaflet-container {
   font: inherit;
-  background: var(--color-mist-100);
+  background: var(--color-tint);
 }
-/* Tiles paint over a ring on the map itself, so the frame carries it. */
+/* Tiles paint over a ring on the map itself, so the frame carries it. The frame sits on gold. */
 .fare-map.leaflet-container:focus-visible {
   outline: none;
 }
-:has(> .fare-map.leaflet-container:focus-visible) {
-  outline: 3px solid #1166cc;
-  outline-offset: 3px;
+.map-frame:has(> .fare-map.leaflet-container:focus-visible) {
+  outline: 3px solid var(--color-navy-900);
+  outline-offset: 2px;
 }
 .fare-map.leaflet-container .leaflet-bar {
-  border: 2px solid var(--color-navy-600);
-  border-radius: 0.75rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 4px;
   box-shadow: none;
 }
 /* 48px zoom targets. */
@@ -300,28 +1132,23 @@
   height: 48px;
   line-height: 48px;
   font-size: 1.5rem;
-  color: var(--color-navy-900);
-  background: #fff;
-}
-.fare-map.leaflet-container .leaflet-bar a:first-child {
-  border-radius: 0.6rem 0.6rem 0 0;
-}
-.fare-map.leaflet-container .leaflet-bar a:last-child {
-  border-radius: 0 0 0.6rem 0.6rem;
+  color: var(--color-ink);
+  background: var(--color-page);
+  border-bottom-color: var(--color-rule);
 }
 .fare-map.leaflet-container .leaflet-bar a:hover {
-  background: var(--color-brand-50);
+  background: var(--color-tint);
 }
 .fare-map.leaflet-container .leaflet-bar a:focus-visible {
   outline-offset: -5px;
 }
 .fare-map.leaflet-container .leaflet-control-attribution {
   font-size: 0.75rem;
-  color: var(--color-navy-900);
-  background: rgb(255 255 255 / 0.92);
+  color: var(--color-ink);
+  background: var(--color-page);
 }
 .fare-map.leaflet-container .leaflet-control-attribution a {
-  color: var(--color-brand-800);
+  color: var(--color-link);
   text-decoration: underline;
 }
 /* Pins are told apart by their letters, not colour alone. */
@@ -329,44 +1156,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 3px solid #fff;
+  border: 3px solid var(--color-navy-900);
   border-radius: 9999px;
   font-size: 1.25rem;
-  font-weight: 700;
-  color: #fff;
-  background: var(--color-brand-700);
-  box-shadow: 0 2px 8px rgb(11 29 58 / 0.45);
+  font-weight: 600;
+  color: var(--color-navy-900);
+  background: var(--color-gold-400);
 }
 .fare-map .fare-pin-b {
-  color: var(--color-gold-400);
+  border-color: #fff;
+  color: #fff;
   background: var(--color-navy-900);
 }
 
 @media (prefers-color-scheme: dark) {
-  .fare-map.leaflet-container {
-    background: var(--color-navy-900);
-  }
-  .fare-map.leaflet-container .leaflet-bar {
-    border-color: var(--color-navy-500);
-  }
-  .fare-map.leaflet-container .leaflet-bar a {
-    color: var(--color-mist-100);
-    background: var(--color-navy-800);
-    border-bottom-color: var(--color-navy-500);
-  }
-  .fare-map.leaflet-container .leaflet-bar a:hover {
-    background: var(--color-navy-700);
-  }
-  .fare-map.leaflet-container .leaflet-control-attribution {
-    color: var(--color-mist-100);
-    background: rgb(11 29 58 / 0.9);
-  }
-  .fare-map.leaflet-container .leaflet-control-attribution a {
-    color: var(--color-sky-300);
-  }
-  :has(> .fare-map.leaflet-container:focus-visible) {
-    outline-color: #ffc20e;
-  }
   /* Dark theme: darken the light tiles in place. Only the tile pane is filtered,
      so pins, the route and the controls keep their own colours. */
   .fare-map .leaflet-tile-pane {
