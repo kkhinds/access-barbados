@@ -7,7 +7,7 @@ import { fareLine } from "./fare.ts";
 export const OPENS = "07:00";
 export const CLOSES = "19:00";
 
-const HOURS = "Choose a time from 7am to 7pm.";
+const HOURS = "Choose a time between 7am and 7pm.";
 const closed = (t: string) => t !== "" && (t < OPENS || t > CLOSES);
 
 /** A message for each of the three fields that fails. Blanks pass. */
@@ -47,13 +47,13 @@ export type Ride = {
 /** The WhatsApp text a customer sends to family. It never carries their name or number. */
 export const shareText = (r: Ride) =>
   [
-    "Access Barbados ride requested",
+    "Ride requested with Access Barbados",
     `From: ${r.from}`,
     `To: ${r.to}`,
     [niceDate(r.date), niceTime(r.time)].filter(Boolean).join(", "),
     r.isReturn && r.returnTime && `Return, back at ${niceTime(r.returnTime)}`,
     r.fare != null && `Estimated fare: ${fareLine(r.fare, r.isReturn)}`,
-    "Pay first by CIBC transfer, no cash.",
+    "Payment is by bank transfer before the ride. No cash.",
     `Access Barbados ${CONTACT.phoneDisplay}`,
   ]
     .filter(Boolean)
@@ -61,14 +61,14 @@ export const shareText = (r: Ride) =>
 
 /** All four are needed. */
 export const CONFIRMS = [
-  { name: "canTransfer", label: "The rider can get into a car seat with the caregiver's help." },
+  { name: "canTransfer", label: "The rider can get into a car seat with their caregiver's help." },
   {
     name: "aidFolds",
-    label: "Any wheelchair, walker or scooter folds and fits in a car trunk.",
-    hint: "Bringing none? Tick this too.",
+    label: "Any wheelchair, walker or scooter can fold and fit in a car trunk.",
+    hint: "Not bringing one? Tick this anyway.",
   },
-  { name: "caregiverRides", label: "A caregiver rides along for the whole trip." },
-  { name: "payFirst", label: "I'll pay the fare first by CIBC transfer. No cash." },
+  { name: "caregiverRides", label: "A caregiver will ride along for the whole trip." },
+  { name: "payFirst", label: "I'll pay by bank transfer before the ride, not in cash." },
 ] as const;
 
 type Place = { name: string; lat: number | null; lng: number | null };
@@ -112,13 +112,13 @@ const EMAIL =
 /** A message for every field that fails, by field name. */
 export function bookingErrors(b: Body) {
   const e: Partial<Record<keyof Body, string>> = hoursErrors(b.pickupDate, b.pickupTime, b.returnTime);
-  if (!b.pickupLocation.trim()) e.pickupLocation = "Enter where we collect you.";
-  if (!b.dropoffLocation.trim()) e.dropoffLocation = "Enter where you are going.";
+  if (!b.pickupLocation.trim()) e.pickupLocation = "Tell us where to pick you up.";
+  if (!b.dropoffLocation.trim()) e.dropoffLocation = "Tell us where you're going.";
   if (!b.name) e.name = "Enter your full name.";
-  if (b.phone.length < 4) e.phone = "Enter a number we can call.";
-  for (const { name } of CONFIRMS) if (!b[name]) e[name] = "Tick this to book.";
+  if (b.phone.length < 4) e.phone = "Enter a phone number we can call.";
+  for (const { name } of CONFIRMS) if (!b[name]) e[name] = "Please tick this to book.";
   const people = Number(b.passengers);
-  if (b.passengers === "1") e.passengers = "A caregiver rides too. Enter 2 or more.";
+  if (b.passengers === "1") e.passengers = "Count the caregiver too. Enter 2 or more.";
   else if (b.passengers && !(Number.isInteger(people) && people >= 2 && people <= 20)) e.passengers = PEOPLE;
   if (b.email && !EMAIL.test(b.email)) e.email = "Enter an email like name@example.com, or leave it blank.";
   return e;

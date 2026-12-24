@@ -3,7 +3,7 @@ export default function Footer() {
     <footer className="on-navy">
       <div className="wrap">
         <p>
-          Bajan-owned, Barbadian-run. &copy; {new Date().getFullYear()} Access Barbados, Bridgetown.
+          Owned and run by Bajans. &copy; {new Date().getFullYear()} Access Barbados, Bridgetown.
         </p>
         <p>
           Island outline:{" "}

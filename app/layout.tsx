@@ -14,11 +14,11 @@ const barlowCondensed = Barlow_Condensed({
 export const metadata: Metadata = {
   title: "Access Barbados | Wheelchair Transfer Rides in Barbados",
   description:
-    "Door-to-door rides across Barbados for elderly people and people with mobility challenges who can move from a wheelchair to a car seat with a caregiver's help. Doctor, QEH, physio, shopping, church, airport.",
+    "Door-to-door rides across Barbados for elderly people and people with mobility challenges who can move from a wheelchair to a car seat with a caregiver's help. We go to the doctor, the QEH, physio, the shops, church and the airport.",
   openGraph: {
     title: "Access Barbados | Wheelchair Transfer Rides",
     description:
-      "Door-to-door rides across Barbados for people who can move from a wheelchair to a car seat with a caregiver's help. Call us, we'll be there.",
+      "Door-to-door rides across Barbados for people who can move from a wheelchair to a car seat with a caregiver's help. Call us. We'll be there.",
     type: "website",
     locale: "en_BB",
   },

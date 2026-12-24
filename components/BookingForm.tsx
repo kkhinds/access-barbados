@@ -50,7 +50,7 @@ type Errors = Partial<Record<keyof Body, string>>;
 
 const tally = (e: Errors) => FIELDS.filter((f) => e[f]).length;
 const toFix = (n: number) =>
-  n === 1 ? "One thing to fix. It is marked above." : `${n} things to fix. They are marked above.`;
+  n === 1 ? "One thing to fix. It's marked above." : `${n} things to fix. They're marked above.`;
 
 export default function BookingForm() {
   const [sending, setSending] = useState(false);
@@ -175,7 +175,7 @@ export default function BookingForm() {
       body.passengers && `Passengers: ${body.passengers}`,
       body.mobility.length > 0 && `Mobility needs: ${body.mobility.join(", ")}`,
       body.notes && `Notes: ${body.notes}`,
-      "Confirmed: can transfer, aid folds, caregiver rides, pays first by CIBC",
+      "Confirmed: can transfer, aid folds, caregiver rides, pays first by bank transfer",
     ].filter(Boolean);
 
     const subject = `Ride request from ${body.name}`;
@@ -258,7 +258,7 @@ export default function BookingForm() {
 
             <fieldset>
               <legend>
-                Please confirm <span className="optional">(all four are needed)</span>
+                Please confirm <span className="optional">(tick all four)</span>
               </legend>
               <div className="ticks">
                 {CONFIRMS.map((c) => (
@@ -275,7 +275,7 @@ export default function BookingForm() {
               </div>
               {CONFIRMS.some((c) => errors[c.name]) && (
                 <p className="ticks-note">
-                  If one of these isn&apos;t possible, we&apos;re sorry, we can&apos;t take this trip. Not sure?{" "}
+                  If any of these isn&apos;t possible, we&apos;re sorry, but we can&apos;t take this trip. Not sure?{" "}
                   <a
                     className="inline-link"
                     href={`https://wa.me/${CONTACT.whatsApp}?text=${waMessage}`}
@@ -297,7 +297,7 @@ export default function BookingForm() {
               </summary>
               <div className="cols">
                 <div className="field">
-                  <label htmlFor="passengers">People riding, with the caregiver</label>
+                  <label htmlFor="passengers">How many people, including the caregiver?</label>
                   <input
                     id="passengers"
                     name="passengers"
@@ -336,7 +336,7 @@ export default function BookingForm() {
                   <FieldError id="email" error={errors.email} />
                 </div>
                 <div className="field full">
-                  <label htmlFor="notes">Anything else?</label>
+                  <label htmlFor="notes">Anything else we should know?</label>
                   <textarea id="notes" name="notes" maxLength={5000} />
                 </div>
               </div>
@@ -371,7 +371,7 @@ export default function BookingForm() {
               <button type="submit" className="btn" disabled={sending}>
                 {sending ? "Sending…" : "Request my ride"}
               </button>
-              <p className="hint">We&apos;ll call or WhatsApp to confirm the time and your fare.</p>
+              <p className="hint">We&apos;ll call or WhatsApp you to confirm the time and your fare.</p>
             </div>
             <noscript>
               <style>{".send{display:none!important}"}</style>
@@ -436,10 +436,11 @@ function Ticket({ ride, onAgain }: { ride: Ride; onAgain: () => void }) {
       </dl>
       <div className="ticket-foot">
         <p>
-          <span className="cash">No cash</span> We confirm your fare, then you pay first by CIBC transfer.
+          We&apos;ll confirm your fare, then you pay by bank transfer before the ride.{" "}
+          <span className="cash">No cash.</span>
         </p>
         <p>
-          We&apos;ll call or WhatsApp to confirm. Need the ride today?{" "}
+          We&apos;ll call or WhatsApp you to confirm. Need the ride today?{" "}
           <a className="inline-link" href={`tel:${CONTACT.phoneTel}`}>
             Call us
           </a>

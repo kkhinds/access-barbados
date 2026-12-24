@@ -20,10 +20,10 @@ type Quote =
 
 const EMPTY: LocationValue = { name: "", lat: null, lng: null };
 
-export const NO_FARE = "We'll confirm this fare when we call.";
+export const NO_FARE = "We'll tell you the fare when we call.";
 const WORKING = "Working out your fare…";
-const NO_PLACE = "We couldn't find a place there. Try a spot on a road or a building.";
-const SAME = "Pickup and drop-off are the same place. Move one pin to get a fare.";
+const NO_PLACE = "We couldn't find an address there. Try a road or a building.";
+const SAME = "Your pickup and drop-off are the same place. Move one of the pins to see a fare.";
 
 type RideQuote = {
   pickup: LocationValue;
@@ -147,7 +147,7 @@ function noteFor(pickup: LocationValue, dropoff: LocationValue, quote: Quote) {
 export function hintFor({ pickup, dropoff, quote, noPlace }: RideQuote) {
   if (noPlace) return NO_PLACE;
   if (quote?.state === "same") return SAME;
-  if (pickup.lat != null && dropoff.lat != null) return "Drag a pin to change it.";
+  if (pickup.lat != null && dropoff.lat != null) return "To change a place, drag its pin.";
   if (pickup.lat != null) return "Now tap your drop-off.";
   if (dropoff.lat != null) return "Now tap your pickup.";
   return "";
@@ -174,7 +174,7 @@ export function FareSlab({ pickup, dropoff, quote, isReturn }: RideQuote) {
         <Fare fare={quote.fare} isReturn={isReturn} />
       ) : (
         <p className="fare-label">
-          {noteFor(pickup, dropoff, quote) ?? "Enter both places to see your fare."}
+          {noteFor(pickup, dropoff, quote) ?? "Enter your pickup and drop-off to see your fare."}
         </p>
       )}
     </div>

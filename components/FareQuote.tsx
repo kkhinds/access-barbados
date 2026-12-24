@@ -101,7 +101,7 @@ export default function FareQuote({
           }}
         >
           <IslandOutline />
-          Pick on the map
+          Choose on the map
         </button>
       ) : (
         <div className="map-box">
