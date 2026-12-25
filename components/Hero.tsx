@@ -69,7 +69,8 @@ export default function Hero() {
                 <li>a caregiver rides with you</li>
               </ul>
               <p>
-                If your answer is no to any of these, <strong>we can&apos;t help you</strong>.
+                If your answer is no to any of these, we&apos;re sorry, but{" "}
+                <strong>we&apos;re not able to help you</strong>.
               </p>
             </div>
             <div className="hours-low">{hours}</div>
