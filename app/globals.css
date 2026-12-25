@@ -303,6 +303,9 @@
     padding-left: 32px;
     margin-top: 6px;
   }
+  .can p {
+    margin-top: 12px;
+  }
   .can li::before,
   .cant li::before {
     content: "";

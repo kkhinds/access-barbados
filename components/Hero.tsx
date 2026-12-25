@@ -66,6 +66,7 @@ export default function Hero() {
                 <li>your wheelchair or walker folds</li>
                 <li>a caregiver rides with you</li>
               </ul>
+              <p>If your answer is no to any of these, we&apos;re sorry, but we can&apos;t help you.</p>
             </div>
             <div className="hours-low">{hours}</div>
           </div>
