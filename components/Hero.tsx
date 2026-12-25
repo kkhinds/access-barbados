@@ -60,7 +60,7 @@ export default function Hero() {
               </div>
             </div>
             <div className="can">
-              <h2>We can take you if:</h2>
+              <h2>We can only take you if:</h2>
               <ul>
                 <li>you can move to a car seat with help</li>
                 <li>your wheelchair or walker folds</li>
