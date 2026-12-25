@@ -60,13 +60,18 @@ export default function Hero() {
               </div>
             </div>
             <div className="can">
-              <h2>We can only take you if:</h2>
+              <h2>
+                We can <strong>only</strong> take you if:
+              </h2>
               <ul>
                 <li>you can move to a car seat with help</li>
                 <li>your wheelchair or walker folds</li>
                 <li>a caregiver rides with you</li>
               </ul>
-              <p>If your answer is no to any of these, we&apos;re sorry, but we can&apos;t help you.</p>
+              <p>
+                If your answer is no to any of these, we&apos;re sorry, but{" "}
+                <strong>we can&apos;t help you</strong>.
+              </p>
             </div>
             <div className="hours-low">{hours}</div>
           </div>

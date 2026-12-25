@@ -303,6 +303,12 @@
     padding-left: 32px;
     margin-top: 6px;
   }
+  .can h2 strong {
+    padding: 0 6px 2px;
+    border-radius: 3px;
+    background: var(--color-gold-400);
+    color: var(--color-navy-900);
+  }
   .can p {
     margin-top: 12px;
   }
